@@ -19,6 +19,11 @@
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
+html[lang="en"] {
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
 body[data-theme="major"] {
   --accent: #ffae2b;
   --accent-soft: #fff0c7;
@@ -121,6 +126,10 @@ a:focus-visible {
   letter-spacing: 0.03em;
 }
 
+html[lang="en"] .topbar h1 {
+  letter-spacing: -0.01em;
+}
+
 .topbar-actions {
   display: inline-flex;
   align-items: center;
@@ -176,6 +185,10 @@ a:focus-visible {
   align-items: stretch;
 }
 
+html[lang="en"] .studio-grid {
+  grid-template-columns: 268px minmax(0, 1fr);
+}
+
 /* Song Picker Sidebar (Desktop) / Bottom Sheet (Mobile) */
 .drawer-backdrop {
   display: none;
@@ -193,7 +206,7 @@ a:focus-visible {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  max-height: calc(clamp(380px, 56vh, 490px) + 156px);
+  max-height: calc(clamp(380px, 56vh, 490px) + 168px);
 }
 
 .playlist-head {
@@ -341,6 +354,10 @@ body[data-playing="true"] .eq-bars i:nth-child(3) {
   text-overflow: ellipsis;
 }
 
+html[lang="en"] .song-name {
+  font-size: 13px;
+}
+
 .song-dur {
   font: 600 11px var(--mono);
   font-variant-numeric: tabular-nums;
@@ -353,9 +370,12 @@ body[data-playing="true"] .eq-bars i:nth-child(3) {
 }
 
 .playlist-foot {
-  padding: 6px 12px 8px;
+  padding: 6px 13px 7px;
+  border-top: 1.5px solid rgba(43, 36, 56, 0.12);
+  background: var(--paper);
   display: flex;
   justify-content: flex-end;
+  flex-shrink: 0;
 }
 
 .version-quiet {
@@ -643,6 +663,10 @@ body[data-playing="true"][data-theme="harmonic"] .m-body {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
+}
+
+.mode-label-compact {
+  display: none;
 }
 
 .mode-extras {
@@ -1204,6 +1228,29 @@ body[data-auto="true"] .cue-markers {
     border-radius: 16px;
   }
 
+  .stage-song-pill {
+    max-width: calc(100% - 68px);
+  }
+
+  .sky-decor {
+    top: 9px;
+    right: 9px;
+  }
+
+  .sky-decor svg {
+    width: 44px;
+    height: 33px;
+  }
+
+  html[lang="en"] .now-piece {
+    font-size: 13px;
+  }
+
+  html[lang="en"] .stage-picker-btn {
+    gap: 5px;
+    padding: 3px 6px 3px 3px;
+  }
+
   .now-mode-chip {
     display: none;
   }
@@ -1256,14 +1303,14 @@ body[data-auto="true"] .cue-markers {
   }
 
   html[lang="en"] .mode-tab {
-    font-size: 11px;
-    padding: 0 4px;
-    gap: 3px;
+    font-size: 12px;
+    padding: 0 6px;
+    gap: 5px;
   }
 
   html[lang="en"] .mode-face {
-    width: 15px;
-    height: 15px;
+    width: 17px;
+    height: 17px;
   }
 
   .mode-face {
@@ -1288,6 +1335,7 @@ body[data-auto="true"] .cue-markers {
   .deg-n,
   .deg-p {
     font-size: 10.5px;
+    letter-spacing: -0.02em;
   }
 
   .player-deck {
@@ -1387,6 +1435,16 @@ body[data-auto="true"] .cue-markers {
   .song-list {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 480px) {
+  html[lang="en"] .mode-label-full {
+    display: none;
+  }
+
+  html[lang="en"] .mode-label-compact {
+    display: inline;
   }
 }
 

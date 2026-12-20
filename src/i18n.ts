@@ -13,7 +13,7 @@ export const PIECE_TITLES_EN: Record<string, string> = {
   wedding: 'Wedding March',
   mario: 'Super Mario Bros.',
   ode: 'Ode to Joy',
-  nocturne: 'Chopin Nocturne',
+  nocturne: 'Nocturne Op.9',
   traumerei: 'Träumerei',
   prayer: "A Maiden's Prayer",
   canon: 'Canon in D',
@@ -26,7 +26,7 @@ export const PIECE_TITLES_EN: Record<string, string> = {
   impromptu90: 'Schubert Impromptu',
   farewell: 'Farewell Waltz',
   sospiro: 'Un Sospiro',
-  nocturne27: 'Chopin Nocturne Op.27',
+  nocturne27: 'Nocturne Op.27',
   heroic: 'Heroic Polonaise',
   moonlight1: 'Moonlight Sonata I',
   turca: 'Turkish March',
@@ -48,6 +48,14 @@ const MODE_TERMS_EN: Record<string, string> = {
   弗里吉亚: 'Phrygian'
 };
 
+const MODE_TERMS_EN_COMPACT: Record<string, string> = {
+  大调: 'Major',
+  自然小调: 'Nat. Minor',
+  和声小调: 'Harm. Minor',
+  小调: 'Minor',
+  弗里吉亚: 'Phrygian'
+};
+
 export interface UIStrings {
   pageTitle: string;
   brand: string;
@@ -58,22 +66,28 @@ export interface UIStrings {
   langToggleTitle: string;
   playlistTitle: string;
   playlistAria: string;
+  songListAria: string;
   closePlaylistAria: string;
   trackCount: (n: number) => string;
   loading: string;
+  stageCanvasAria: string;
+  stageSongAria: string;
   mascotTitle: string;
   switchSong: string;
   switchSongDesktopTitle: string;
   switchSongMobileTitle: string;
+  modeTabsAria: string;
   autoMorph: string;
   autoMorphTitle: string;
   scaleChipDefault: string;
   scaleChipOriginal: string;
   scaleChipPrefix: (summary: string) => string;
   scalePopoverTitle: (modeName: string) => string;
+  scaleDegreesAria: string;
   scaleAudition: string;
   scaleCloseAria: string;
   scaleToggleTitle: string;
+  seekAria: string;
   playAria: string;
   pauseAria: string;
   prevAria: string;
@@ -117,22 +131,28 @@ export const STRINGS: Record<Lang, UIStrings> = {
     langToggleTitle: 'Switch to English',
     playlistTitle: '选曲换歌',
     playlistAria: '选曲列表',
+    songListAria: '选择曲目',
     closePlaylistAria: '关闭选曲列表',
     trackCount: (n) => `${n} 首`,
     loading: '加载三角钢琴音轨…',
+    stageCanvasAria: '钢琴瀑布流与键盘',
+    stageSongAria: '切换曲目',
     mascotTitle: '点击试听当前调式主和弦',
     switchSong: '换歌',
     switchSongDesktopTitle: '点击切下一首',
     switchSongMobileTitle: '点击打开曲目列表换歌',
+    modeTabsAria: '调式',
     autoMorph: '自动切调',
     autoMorphTitle: '在乐句切换点自动在大小调之间变形',
     scaleChipDefault: '音阶',
     scaleChipOriginal: '原调 7 音',
     scaleChipPrefix: (summary) => `音阶 ${summary}`,
     scalePopoverTitle: (modeName) => `${modeName} · 七声音阶`,
+    scaleDegreesAria: '七声音阶',
     scaleAudition: '试听',
     scaleCloseAria: '收起音阶',
     scaleToggleTitle: '展开七声音阶对照',
+    seekAria: '播放进度',
     playAria: '播放',
     pauseAria: '暂停',
     prevAria: '上一首',
@@ -182,22 +202,28 @@ export const STRINGS: Record<Lang, UIStrings> = {
     langToggleTitle: '切换到中文',
     playlistTitle: 'Pieces',
     playlistAria: 'Piece selector',
+    songListAria: 'Pieces',
     closePlaylistAria: 'Close piece list',
     trackCount: (n) => `${n} tracks`,
     loading: 'Loading grand piano…',
+    stageCanvasAria: 'Piano roll and keyboard',
+    stageSongAria: 'Switch piece',
     mascotTitle: 'Click to audition tonic chord',
     switchSong: 'Switch',
     switchSongDesktopTitle: 'Click for next piece',
     switchSongMobileTitle: 'Tap to choose another piece',
+    modeTabsAria: 'Musical modes',
     autoMorph: 'Auto Morph',
     autoMorphTitle: 'Automatically flip between Major and Minor on phrase downbeats',
     scaleChipDefault: 'Scale',
     scaleChipOriginal: '7-Note Scale',
     scaleChipPrefix: (summary) => `Scale ${summary}`,
     scalePopoverTitle: (modeName) => `${modeName} · 7-Note Scale`,
+    scaleDegreesAria: '7-note scale',
     scaleAudition: 'Play',
     scaleCloseAria: 'Close scale popover',
     scaleToggleTitle: 'Show 7-note scale degrees',
+    seekAria: 'Playback progress',
     playAria: 'Play',
     pauseAria: 'Pause',
     prevAria: 'Previous piece',
@@ -283,4 +309,11 @@ export function localizeModeShort(zhName: string, lang: Lang): string {
   const quality = parts.length > 1 ? parts.slice(1).join(' ') : zhName;
   if (lang === 'zh') return quality;
   return MODE_TERMS_EN[quality] ?? quality;
+}
+
+export function localizeModeCompact(zhName: string, lang: Lang): string {
+  const parts = zhName.trim().split(/\s+/);
+  const quality = parts.length > 1 ? parts.slice(1).join(' ') : zhName;
+  if (lang === 'zh') return quality;
+  return MODE_TERMS_EN_COMPACT[quality] ?? MODE_TERMS_EN[quality] ?? quality;
 }

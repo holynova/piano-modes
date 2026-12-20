@@ -3,6 +3,7 @@ import { PianoEngine } from './audioEngine';
 import { getAutoModeAt, getPhraseCues } from './autoMorph';
 import {
   detectInitialLang,
+  localizeModeCompact,
   localizeModeFull,
   localizeModeShort,
   localizePieceTitle,
@@ -271,24 +272,36 @@ function applyStaticLang() {
   el.githubLink.title = t.githubAria;
   el.playlistTitle.textContent = t.playlistTitle;
   el.playlistDrawer.setAttribute('aria-label', t.playlistAria);
+  el.songList.setAttribute('aria-label', t.songListAria);
   el.closeDrawerBtn.setAttribute('aria-label', t.closePlaylistAria);
+  el.canvas.setAttribute('aria-label', t.stageCanvasAria);
   el.loading.textContent = t.loading;
   el.mascotStage.setAttribute('aria-label', t.mascotTitle);
   el.mascotStage.title = t.mascotTitle;
+  el.stageSongBtn.setAttribute('aria-label', t.stageSongAria);
   el.pickerCueText.textContent = t.switchSong;
   el.stageSongBtn.title = isMobileViewport() ? t.switchSongMobileTitle : t.switchSongDesktopTitle;
+  el.modeTabs.setAttribute('aria-label', t.modeTabsAria);
   el.autoMorphText.textContent = t.autoMorph;
   el.autoMorphBtn.title = t.autoMorphTitle;
   el.scaleToggleDesktop.title = t.scaleToggleTitle;
   el.scaleToggleMobile.title = t.scaleToggleTitle;
+  el.scaleDegrees.setAttribute('aria-label', t.scaleDegreesAria);
   el.scalePlayText.textContent = t.scaleAudition;
   el.closeScaleBtn.setAttribute('aria-label', t.scaleCloseAria);
+  el.seek.setAttribute('aria-label', t.seekAria);
   el.prevBtn.setAttribute('aria-label', t.prevAria);
   el.prevBtn.title = t.prevAria;
   el.nextBtn.setAttribute('aria-label', t.nextAria);
   el.nextBtn.title = t.nextAria;
   el.mobileListBtn.setAttribute('aria-label', t.queueAria);
   el.mobileListBtn.title = t.queueAria;
+  byId<HTMLHeadingElement>('shareDialogTitle').textContent = t.shareDialogTitle;
+  byId<HTMLButtonElement>('closeShareBtn').setAttribute('aria-label', t.shareCloseAria);
+  byId<HTMLInputElement>('shareUrlInput').setAttribute('aria-label', t.shareUrlAria);
+  byId<HTMLAnchorElement>('downloadCardBtn').textContent = t.downloadPng;
+  byId<HTMLButtonElement>('nativeShareBtn').textContent = t.nativeShare;
+  byId<HTMLButtonElement>('copyLinkBtn').textContent = t.copyLink;
   renderPlayMode();
   syncPlayState();
 }
@@ -396,6 +409,15 @@ function renderSongs() {
     });
     el.songList.appendChild(btn);
   });
+
+  const activeBtn = el.songList.querySelector<HTMLElement>('.song-row[aria-selected="true"]');
+  if (activeBtn) {
+    const top = activeBtn.offsetTop - el.songList.offsetTop;
+    const bottom = top + activeBtn.offsetHeight;
+    if (top < el.songList.scrollTop || bottom > el.songList.scrollTop + el.songList.clientHeight) {
+      el.songList.scrollTop = Math.max(0, top - Math.round((el.songList.clientHeight - activeBtn.offsetHeight) / 2));
+    }
+  }
 }
 
 function renderModes() {
@@ -408,7 +430,13 @@ function renderModes() {
     btn.className = 'mode-tab';
     btn.dataset.mode = m.id;
     btn.setAttribute('aria-selected', String(i === modeIdx));
-    btn.innerHTML = `${MODE_FACE_SVGS[m.theme]}<span>${localizeModeShort(m.name, lang)}</span>`;
+    const fullLabel = localizeModeShort(m.name, lang);
+    const compactLabel = localizeModeCompact(m.name, lang);
+    const labelHtml =
+      compactLabel !== fullLabel
+        ? `<span class="mode-label-full">${fullLabel}</span><span class="mode-label-compact">${compactLabel}</span>`
+        : `<span>${fullLabel}</span>`;
+    btn.innerHTML = `${MODE_FACE_SVGS[m.theme]}${labelHtml}`;
     btn.addEventListener('click', () => {
       if (autoMorph) setAutoMorph(false);
       selectMode(i);
@@ -440,8 +468,9 @@ function renderScale() {
     btn.className = 'deg';
     btn.dataset.changed = String(changed);
     btn.setAttribute('aria-label', `${degrees[i]} ${pitch}`);
+    const origPitch = (orig.scalePitches[i] ?? '').split('/')[0];
     btn.innerHTML = changed
-      ? `<span class="deg-n">${degrees[i] ?? i + 1}</span><span class="deg-p"><s class="deg-from">${orig.scalePitches[i]}</s>→${pitch}</span>`
+      ? `<span class="deg-n">${degrees[i] ?? i + 1}</span><span class="deg-p"><s class="deg-from">${origPitch}</s>→${pitch}</span>`
       : `<span class="deg-n">${degrees[i] ?? i + 1}</span><span class="deg-p">${pitch}</span>`;
     btn.addEventListener('click', () => {
       const midi = tonicMidi + semis[i];

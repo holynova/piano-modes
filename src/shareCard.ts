@@ -236,8 +236,11 @@ export async function renderShareCardCanvas(payload: ShareCardPayload): Promise<
   const pieceTitle = localizePieceTitle(payload.piece.id, payload.piece.title, payload.lang);
   const modeName = localizeModeFull(payload.mode.name, payload.lang);
   const origModeName = localizeModeFull(payload.piece.modes[0].name, payload.lang);
-  const fontSans = '"PingFang SC", "Hiragino Maru Gothic ProN", "Fredoka", system-ui, sans-serif';
-  const fontMono = 'ui-monospace, "SF Mono", Menlo, monospace';
+  const fontSans =
+    payload.lang === 'en'
+      ? '-apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", "Helvetica Neue", Arial, sans-serif'
+      : '"PingFang SC", "Hiragino Maru Gothic ProN", "Fredoka", system-ui, sans-serif';
+  const fontMono = '"SF Mono", ui-monospace, Menlo, Consolas, monospace';
 
   // 1. Warm cream storybook sketchbook background with soft dot pattern
   ctx.fillStyle = '#fbf6ec';
@@ -279,7 +282,7 @@ export async function renderShareCardCanvas(payload: ShareCardPayload): Promise<
   const moodLabel = t.moodLabels[payload.mode.theme];
   const pillText = payload.autoMorph ? t.cardAutoBadge(moodLabel) : moodLabel;
   ctx.font = `700 24px ${fontSans}`;
-  const pillW = Math.min(390, ctx.measureText(pillText).width + 48);
+  const pillW = Math.min(430, ctx.measureText(pillText).width + 48);
   const pillX = innerX + innerW - pillW;
   const pillY = pad + 44;
   ctx.fillStyle = theme.soft;
@@ -380,7 +383,8 @@ export async function renderShareCardCanvas(payload: ShareCardPayload): Promise<
 
     ctx.fillStyle = INK;
     ctx.font = `700 ${changed ? 23 : 26}px ${fontMono}`;
-    const pitchLabel = changed ? `${origPitches[i]}→${pitch}` : pitch;
+    const origPitch = (origPitches[i] ?? '').split('/')[0];
+    const pitchLabel = changed ? `${origPitch}→${pitch}` : pitch;
     ctx.fillText(pitchLabel, cx + cellW / 2, scaleY + 72, cellW - 12);
   });
   ctx.textAlign = 'left';

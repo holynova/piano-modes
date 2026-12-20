@@ -1096,9 +1096,9 @@ PIECES_SPEC = [
             {"id": "major", "name": "E♭ 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
              "scalePitches": ["E♭", "F", "G", "A♭", "B♭", "C", "D"], "changedDegrees": [], "shift": {}},
             {"id": "natural_minor", "name": "E♭ 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-             "scalePitches": ["E♭", "F", "G♭", "A♭", "B♭", "C♭", "D♭"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+             "scalePitches": ["E♭", "F", "G♭", "A♭", "B♭", "B", "D♭"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
             {"id": "harmonic_minor", "name": "E♭ 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-             "scalePitches": ["E♭", "F", "G♭", "A♭", "B♭", "C♭", "D"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+             "scalePitches": ["E♭", "F", "G♭", "A♭", "B♭", "B", "D"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
         ],
     },
     {
@@ -1128,9 +1128,9 @@ PIECES_SPEC = [
             {"id": "major", "name": "E♭ 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
              "scalePitches": ["E♭", "F", "G", "A♭", "B♭", "C", "D"], "changedDegrees": [], "shift": {}},
             {"id": "natural_minor", "name": "E♭ 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-             "scalePitches": ["E♭", "F", "G♭", "A♭", "B♭", "C♭", "D♭"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+             "scalePitches": ["E♭", "F", "G♭", "A♭", "B♭", "B", "D♭"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
             {"id": "harmonic_minor", "name": "E♭ 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-             "scalePitches": ["E♭", "F", "G♭", "A♭", "B♭", "C♭", "D"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+             "scalePitches": ["E♭", "F", "G♭", "A♭", "B♭", "B", "D"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
         ],
     },
     {
@@ -1207,17 +1207,17 @@ PIECES_SPEC.extend([
     {
         "id": "clair", "title": "德彪西月光", "direction": "major-to-minor", "tonicPc": 1, "reverb": 25,
         "builder": _human_builder("clair", 69.25, 68.63, 2.8),
-        "modes": _make_m2m("D♭", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C♭"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C"]),
+        "modes": _make_m2m("D♭", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"], ["D♭", "E♭", "E", "G♭", "A♭", "A", "B"], ["D♭", "E♭", "E", "G♭", "A♭", "A", "C"]),
     },
     {
         "id": "pathetique2", "title": "悲怆奏鸣曲慢板", "direction": "major-to-minor", "tonicPc": 8, "reverb": 23,
         "builder": _human_builder("pathetique2", 59.08, 58.46, 2.6),
-        "modes": _make_m2m("A♭", ["A♭", "B♭", "C", "D♭", "E♭", "F", "G"], ["A♭", "B♭", "C♭", "D♭", "E♭", "F♭", "G♭"], ["A♭", "B♭", "C♭", "D♭", "E♭", "F♭", "G"]),
+        "modes": _make_m2m("A♭", ["A♭", "B♭", "C", "D♭", "E♭", "F", "G"], ["A♭", "B♭", "B", "D♭", "E♭", "E", "G♭"], ["A♭", "B♭", "B", "D♭", "E♭", "E", "G"]),
     },
     {
         "id": "raindrop", "title": "肖邦雨滴前奏曲", "direction": "major-to-minor", "tonicPc": 1, "reverb": 24,
         "builder": _human_builder("raindrop", 65.92, 65.30, 2.6),
-        "modes": _make_m2m("D♭", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C♭"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C"]),
+        "modes": _make_m2m("D♭", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"], ["D♭", "E♭", "E", "G♭", "A♭", "A", "B"], ["D♭", "E♭", "E", "G♭", "A♭", "A", "C"]),
     },
     {
         "id": "tristesse", "title": "肖邦离别曲", "direction": "major-to-minor", "tonicPc": 4, "reverb": 24,
@@ -1227,33 +1227,33 @@ PIECES_SPEC.extend([
     {
         "id": "impromptu90", "title": "舒伯特即兴曲", "direction": "major-to-minor", "tonicPc": 6, "reverb": 24,
         "builder": _human_builder("impromptu90", 67.13, 66.51, 2.6),
-        "modes": _make_m2m("G♭", ["G♭", "A♭", "B♭", "C♭", "D♭", "E♭", "F"], ["F#", "G#", "A", "B", "C#", "D", "E"], ["F#", "G#", "A", "B", "C#", "D", "E#"]),
+        "modes": _make_m2m("G♭", ["G♭", "A♭", "B♭", "B", "D♭", "E♭", "F"], ["G♭", "A♭", "A", "B", "D♭", "D", "E"], ["G♭", "A♭", "A", "B", "D♭", "D", "F"]),
     },
     {
         "id": "farewell", "title": "肖邦告别圆舞曲", "direction": "major-to-minor", "tonicPc": 8, "reverb": 23,
         "builder": _human_builder("farewell", 60.14, 59.52, 2.5),
-        "modes": _make_m2m("A♭", ["A♭", "B♭", "C", "D♭", "E♭", "F", "G"], ["A♭", "B♭", "C♭", "D♭", "E♭", "F♭", "G♭"], ["A♭", "B♭", "C♭", "D♭", "E♭", "F♭", "G"]),
+        "modes": _make_m2m("A♭", ["A♭", "B♭", "C", "D♭", "E♭", "F", "G"], ["A♭", "B♭", "B", "D♭", "E♭", "E", "G♭"], ["A♭", "B♭", "B", "D♭", "E♭", "E", "G"]),
     },
     {
         "id": "sospiro", "title": "李斯特叹息", "direction": "major-to-minor", "tonicPc": 1, "reverb": 24,
         "builder": _human_builder("sospiro", 65.56, 64.94, 2.6),
-        "modes": _make_m2m("D♭", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C♭"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C"]),
+        "modes": _make_m2m("D♭", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"], ["D♭", "E♭", "E", "G♭", "A♭", "A", "B"], ["D♭", "E♭", "E", "G♭", "A♭", "A", "C"]),
     },
     {
         "id": "nocturne27", "title": "肖邦降D夜曲", "direction": "major-to-minor", "tonicPc": 1, "reverb": 24,
         "builder": _human_builder("nocturne27", 59.11, 58.49, 2.6),
-        "modes": _make_m2m("D♭", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C♭"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C"]),
+        "modes": _make_m2m("D♭", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"], ["D♭", "E♭", "E", "G♭", "A♭", "A", "B"], ["D♭", "E♭", "E", "G♭", "A♭", "A", "C"]),
     },
     {
         "id": "heroic", "title": "英雄波兰舞曲", "direction": "major-to-minor", "tonicPc": 8, "reverb": 22,
         "builder": _human_builder("heroic", 61.70, 61.08, 2.4),
-        "modes": _make_m2m("A♭", ["A♭", "B♭", "C", "D♭", "E♭", "F", "G"], ["A♭", "B♭", "C♭", "D♭", "E♭", "F♭", "G♭"], ["A♭", "B♭", "C♭", "D♭", "E♭", "F♭", "G"]),
+        "modes": _make_m2m("A♭", ["A♭", "B♭", "C", "D♭", "E♭", "F", "G"], ["A♭", "B♭", "B", "D♭", "E♭", "E", "G♭"], ["A♭", "B♭", "B", "D♭", "E♭", "E", "G"]),
     },
     # --- 10 Minor -> Major ---
     {
         "id": "moonlight1", "title": "贝多芬月光第一乐章", "direction": "minor-to-major", "tonicPc": 1, "reverb": 25,
         "builder": _human_builder("moonlight1", 60.07, 59.45, 2.8),
-        "modes": _make_min2maj("C#", ["C#", "D#", "E", "F#", "G#", "A", "B/B#"], ["C#", "D#", "E#", "F#", "G#", "A#", "B#"], ["C#", "D", "E", "F#", "G#", "A", "B"]),
+        "modes": _make_min2maj("C#", ["C#", "D#", "E", "F#", "G#", "A", "B/C"], ["C#", "D#", "F", "F#", "G#", "A#", "C"], ["C#", "D", "E", "F#", "G#", "A", "B"]),
     },
     {
         "id": "turca", "title": "土耳其进行曲", "direction": "minor-to-major", "tonicPc": 9, "reverb": 20,
@@ -1263,12 +1263,12 @@ PIECES_SPEC.extend([
     {
         "id": "nocturne20", "title": "升C小调夜曲", "direction": "minor-to-major", "tonicPc": 1, "reverb": 24,
         "builder": _human_builder("nocturne20", 63.24, 62.62, 2.6),
-        "modes": _make_min2maj("C#", ["C#", "D#", "E", "F#", "G#", "A", "B/B#"], ["C#", "D#", "E#", "F#", "G#", "A#", "B#"], ["C#", "D", "E", "F#", "G#", "A", "B"]),
+        "modes": _make_min2maj("C#", ["C#", "D#", "E", "F#", "G#", "A", "B/C"], ["C#", "D#", "F", "F#", "G#", "A#", "C"], ["C#", "D", "E", "F#", "G#", "A", "B"]),
     },
     {
         "id": "waltz64", "title": "升C小调圆舞曲", "direction": "minor-to-major", "tonicPc": 1, "reverb": 22,
         "builder": _human_builder("waltz64", 67.86, 67.24, 2.4),
-        "modes": _make_min2maj("C#", ["C#", "D#", "E", "F#", "G#", "A", "B/B#"], ["C#", "D#", "E#", "F#", "G#", "A#", "B#"], ["C#", "D", "E", "F#", "G#", "A", "B"]),
+        "modes": _make_min2maj("C#", ["C#", "D#", "E", "F#", "G#", "A", "B/C"], ["C#", "D#", "F", "F#", "G#", "A#", "C"], ["C#", "D", "E", "F#", "G#", "A", "B"]),
     },
     {
         "id": "june", "title": "柴可夫斯基六月船歌", "direction": "minor-to-major", "tonicPc": 7, "reverb": 24,
@@ -1288,12 +1288,12 @@ PIECES_SPEC.extend([
     {
         "id": "campanella", "title": "李斯特钟", "direction": "minor-to-major", "tonicPc": 8, "reverb": 22,
         "builder": _human_builder("campanella", 55.88, 55.26, 2.4),
-        "modes": _make_min2maj("G#", ["G#", "A#", "B", "C#", "D#", "E", "F#/F𝄪"], ["G#", "A#", "B#", "C#", "D#", "E#", "F𝄪"], ["G#", "A", "B", "C#", "D#", "E", "F#"]),
+        "modes": _make_min2maj("G#", ["G#", "A#", "B", "C#", "D#", "E", "F#/G"], ["G#", "A#", "C", "C#", "D#", "F", "G"], ["G#", "A", "B", "C#", "D#", "E", "F#"]),
     },
     {
         "id": "rach_csm", "title": "拉赫玛尼诺夫前奏曲", "direction": "minor-to-major", "tonicPc": 1, "reverb": 25,
         "builder": _human_builder("rach_csm", 64.59, 63.97, 2.8),
-        "modes": _make_min2maj("C#", ["C#", "D#", "E", "F#", "G#", "A", "B/B#"], ["C#", "D#", "E#", "F#", "G#", "A#", "B#"], ["C#", "D", "E", "F#", "G#", "A", "B"]),
+        "modes": _make_min2maj("C#", ["C#", "D#", "E", "F#", "G#", "A", "B/C"], ["C#", "D#", "F", "F#", "G#", "A#", "C"], ["C#", "D", "E", "F#", "G#", "A", "B"]),
     },
     {
         "id": "ballade1", "title": "肖邦第一叙事曲", "direction": "minor-to-major", "tonicPc": 7, "reverb": 24,

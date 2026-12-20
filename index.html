@@ -25,19 +25,22 @@
             <rect x="18.4" y="12" width="4.4" height="11" rx="1.4" fill="#2b2438" />
             <rect x="24.8" y="12" width="4.4" height="11" rx="1.4" fill="#2b2438" />
           </svg>
-          <h1>大调转小调</h1>
+          <h1 id="brandTitle">大调转小调</h1>
         </div>
 
         <div class="topbar-actions">
+          <button id="langToggleBtn" class="soft-tool-btn lang-btn" type="button" aria-label="Switch to English" title="Switch to English">EN</button>
+
           <button id="shareBtn" class="soft-tool-btn" type="button" aria-label="生成分享卡片" title="生成分享卡片">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M10 13V3.5M6.5 7L10 3.5 13.5 7" />
               <path d="M4 11.5v4A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-4" />
             </svg>
-            <span class="soft-tool-text">分享</span>
+            <span id="shareBtnText" class="soft-tool-text">分享</span>
           </button>
 
           <a
+            id="githubLink"
             class="soft-tool-btn icon-only"
             href="https://github.com/holynova/piano-modes"
             target="_blank"
@@ -58,7 +61,7 @@
         <aside id="playlistDrawer" class="playlist-panel" aria-label="选曲列表">
           <div class="drawer-handle" aria-hidden="true"><span></span></div>
           <div class="playlist-head">
-            <span class="playlist-title">选曲换歌</span>
+            <span id="playlistTitle" class="playlist-title">选曲换歌</span>
             <span id="playlistCount" class="playlist-count">12 首</span>
             <button id="closeDrawerBtn" class="drawer-close" type="button" aria-label="关闭选曲列表">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -68,7 +71,7 @@
           </div>
           <div id="songList" class="song-list" role="listbox" aria-label="选择曲目"></div>
           <div class="playlist-foot">
-            <span id="appVersion" class="version-quiet">v1.1.1</span>
+            <span id="appVersion" class="version-quiet">v1.2.0</span>
           </div>
         </aside>
 
@@ -88,7 +91,7 @@
                 <span id="nowPiece" class="now-piece">—</span>
                 <span id="nowMode" class="now-mode-chip">—</span>
                 <span class="picker-cue">
-                  <span class="picker-cue-text">换歌</span>
+                  <span id="pickerCueText" class="picker-cue-text">换歌</span>
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4.5 6.2L8 9.8l3.5-3.6" />
                   </svg>
@@ -107,7 +110,7 @@
             <div class="mode-extras">
               <button id="autoMorphBtn" class="auto-btn" type="button" aria-pressed="true" title="在乐句切换点自动在大小调之间变形">
                 <span class="auto-switch" aria-hidden="true"><span class="auto-knob"></span></span>
-                <span>自动切调</span>
+                <span id="autoMorphText">自动切调</span>
               </button>
 
               <button id="scaleToggleMobile" class="scale-chip mobile-only-chip" type="button" aria-expanded="false" aria-controls="scalePopover" title="展开七声音阶对照">
@@ -132,7 +135,7 @@
                     <circle cx="5.8" cy="14.8" r="2.2" />
                     <circle cx="13.8" cy="13.2" r="2.2" />
                   </svg>
-                  <span>试听</span>
+                  <span id="scalePlayText">试听</span>
                 </button>
                 <button id="closeScaleBtn" class="scale-close-btn" type="button" aria-label="收起音阶">
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">

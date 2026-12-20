@@ -1,11 +1,19 @@
 import './style.css';
 import { PianoEngine } from './audioEngine';
 import { getAutoModeAt, getPhraseCues } from './autoMorph';
+import {
+  detectInitialLang,
+  localizeModeFull,
+  localizeModeShort,
+  localizePieceTitle,
+  saveLang,
+  STRINGS,
+  type Lang,
+  type PlayMode
+} from './i18n';
 import { buildShareUrls, setupShareDialog } from './shareCard';
 import { PianoStage } from './visualizer';
 import type { ModeSpec, ModeTheme, NoteEvent, Piece, PieceTimeline } from './types';
-
-type PlayMode = 'list' | 'single' | 'shuffle';
 
 const MAJOR_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
 const MINOR_SEMITONES = [0, 2, 3, 5, 7, 8, 10];
@@ -13,11 +21,6 @@ const MINOR_SEMITONES = [0, 2, 3, 5, 7, 8, 10];
 const fmt = (s: number) => `${Math.floor(s / 60)}:${Math.floor(s % 60).toString().padStart(2, '0')}`;
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const isMobileViewport = () => window.matchMedia('(max-width: 960px)').matches;
-
-function shortModeLabel(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/);
-  return parts.length > 1 ? parts.slice(1).join(' ') : fullName;
-}
 
 const SONG_ICONS: Record<string, string> = {
   birthday: '<path d="M4 15h12v-4H4v4zm1-4V8.5M10 11V7.5M15 11V8.5M10 4.5v1"/>',
@@ -144,30 +147,28 @@ const MODE_FACE_SVGS: Record<ModeTheme, string> = {
   `
 };
 
-const PLAY_MODE_META: Record<PlayMode, { label: string; svg: string }> = {
-  list: {
-    label: '列表循环',
-    svg: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l2.5 2.5-2.5 2.5"/><path d="M3 9V7.5A1.5 1.5 0 0 1 4.5 6H17"/><path d="M5.5 16.5L3 14l2.5-2.5"/><path d="M17 11v1.5a1.5 1.5 0 0 1-1.5 1.5H3"/></svg>'
-  },
-  single: {
-    label: '单曲循环',
-    svg: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l2.5 2.5-2.5 2.5"/><path d="M3 9V7.5A1.5 1.5 0 0 1 4.5 6H17"/><path d="M5.5 16.5L3 14l2.5-2.5"/><path d="M17 11v1.5a1.5 1.5 0 0 1-1.5 1.5H3"/><path d="M10 8.2v3.6M9.2 9l.8-.8"/></svg>'
-  },
-  shuffle: {
-    label: '随机播放',
-    svg: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h2.5v2.5M14.5 16h2.5v-2.5"/><path d="M3 6h3.2l6.6 8H17"/><path d="M3 14h3.2l2-2.4M11.8 8.4L12.8 6H17"/></svg>'
-  }
+const PLAY_MODE_SVGS: Record<PlayMode, string> = {
+  list: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l2.5 2.5-2.5 2.5"/><path d="M3 9V7.5A1.5 1.5 0 0 1 4.5 6H17"/><path d="M5.5 16.5L3 14l2.5-2.5"/><path d="M17 11v1.5a1.5 1.5 0 0 1-1.5 1.5H3"/></svg>',
+  single: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l2.5 2.5-2.5 2.5"/><path d="M3 9V7.5A1.5 1.5 0 0 1 4.5 6H17"/><path d="M5.5 16.5L3 14l2.5-2.5"/><path d="M17 11v1.5a1.5 1.5 0 0 1-1.5 1.5H3"/><path d="M10 8.2v3.6M9.2 9l.8-.8"/></svg>',
+  shuffle: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h2.5v2.5M14.5 16h2.5v-2.5"/><path d="M3 6h3.2l6.6 8H17"/><path d="M3 14h3.2l2-2.4M11.8 8.4L12.8 6H17"/></svg>'
 };
 
 const el = {
+  brandTitle: byId<HTMLHeadingElement>('brandTitle'),
+  langToggleBtn: byId<HTMLButtonElement>('langToggleBtn'),
   shareBtn: byId<HTMLButtonElement>('shareBtn'),
+  shareBtnText: byId<HTMLSpanElement>('shareBtnText'),
+  githubLink: byId<HTMLAnchorElement>('githubLink'),
+  playlistTitle: byId<HTMLSpanElement>('playlistTitle'),
   mascotStage: byId<HTMLButtonElement>('mascotStage'),
   mascotArt: byId<HTMLSpanElement>('mascotArt'),
   stageSongBtn: byId<HTMLButtonElement>('stageSongBtn'),
+  pickerCueText: byId<HTMLSpanElement>('pickerCueText'),
   skyDecor: byId<HTMLDivElement>('skyDecor'),
   nowPiece: byId<HTMLSpanElement>('nowPiece'),
   nowMode: byId<HTMLSpanElement>('nowMode'),
   autoMorphBtn: byId<HTMLButtonElement>('autoMorphBtn'),
+  autoMorphText: byId<HTMLSpanElement>('autoMorphText'),
   mobileListBtn: byId<HTMLButtonElement>('mobileListBtn'),
   drawerBackdrop: byId<HTMLDivElement>('drawerBackdrop'),
   playlistDrawer: byId<HTMLElement>('playlistDrawer'),
@@ -196,7 +197,8 @@ const el = {
   scaleSummaryMobile: byId<HTMLSpanElement>('scaleSummaryMobile'),
   closeScaleBtn: byId<HTMLButtonElement>('closeScaleBtn'),
   scaleDegrees: byId<HTMLDivElement>('scaleDegrees'),
-  scalePlayBtn: byId<HTMLButtonElement>('scalePlayBtn')
+  scalePlayBtn: byId<HTMLButtonElement>('scalePlayBtn'),
+  scalePlayText: byId<HTMLSpanElement>('scalePlayText')
 };
 
 const engine = new PianoEngine();
@@ -204,6 +206,7 @@ const stage = new PianoStage(el.canvas, (midi) => engine.previewNote(midi));
 const shareDialog = setupShareDialog();
 const timelines = new Map<string, PieceTimeline>();
 
+let lang: Lang = detectInitialLang();
 let pieces: Piece[] = [];
 let pieceIdx = 0;
 let modeIdx = 0;
@@ -216,6 +219,7 @@ let scaleOpen = false;
 
 const currentPiece = () => pieces[pieceIdx];
 const currentMode = (): ModeSpec => currentPiece().modes[modeIdx];
+const ui = () => STRINGS[lang];
 
 function scaleSemitones(piece: Piece, mode: ModeSpec): number[] {
   const base = piece.direction === 'major-to-minor' ? MAJOR_SEMITONES : MINOR_SEMITONES;
@@ -224,11 +228,59 @@ function scaleSemitones(piece: Piece, mode: ModeSpec): number[] {
 
 function syncUrl() {
   if (!pieces.length) return;
-  const { url } = buildShareUrls(currentPiece().id, currentMode().id, autoMorph);
+  const { url } = buildShareUrls(currentPiece().id, currentMode().id, autoMorph, lang);
   try {
     window.history.replaceState(null, '', url);
   } catch {
     // ignore
+  }
+}
+
+function applyStaticLang() {
+  const t = ui();
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = t.pageTitle;
+  el.brandTitle.textContent = t.brand;
+  el.langToggleBtn.textContent = t.langToggleText;
+  el.langToggleBtn.setAttribute('aria-label', t.langToggleTitle);
+  el.langToggleBtn.title = t.langToggleTitle;
+  el.shareBtnText.textContent = t.share;
+  el.shareBtn.setAttribute('aria-label', t.shareAria);
+  el.shareBtn.title = t.shareAria;
+  el.githubLink.setAttribute('aria-label', t.githubAria);
+  el.githubLink.title = t.githubAria;
+  el.playlistTitle.textContent = t.playlistTitle;
+  el.playlistDrawer.setAttribute('aria-label', t.playlistAria);
+  el.closeDrawerBtn.setAttribute('aria-label', t.closePlaylistAria);
+  el.loading.textContent = t.loading;
+  el.mascotStage.setAttribute('aria-label', t.mascotTitle);
+  el.mascotStage.title = t.mascotTitle;
+  el.pickerCueText.textContent = t.switchSong;
+  el.stageSongBtn.title = isMobileViewport() ? t.switchSongMobileTitle : t.switchSongDesktopTitle;
+  el.autoMorphText.textContent = t.autoMorph;
+  el.autoMorphBtn.title = t.autoMorphTitle;
+  el.scaleToggleDesktop.title = t.scaleToggleTitle;
+  el.scaleToggleMobile.title = t.scaleToggleTitle;
+  el.scalePlayText.textContent = t.scaleAudition;
+  el.closeScaleBtn.setAttribute('aria-label', t.scaleCloseAria);
+  el.prevBtn.setAttribute('aria-label', t.prevAria);
+  el.prevBtn.title = t.prevAria;
+  el.nextBtn.setAttribute('aria-label', t.nextAria);
+  el.nextBtn.title = t.nextAria;
+  el.mobileListBtn.setAttribute('aria-label', t.queueAria);
+  el.mobileListBtn.title = t.queueAria;
+  renderPlayMode();
+  syncPlayState();
+}
+
+function setLang(next: Lang) {
+  if (next === lang) return;
+  lang = next;
+  saveLang(lang);
+  applyStaticLang();
+  if (pieces.length) {
+    applyState();
+    syncUrl();
   }
 }
 
@@ -249,8 +301,9 @@ function setScaleOpen(open: boolean) {
 
 function syncPlayState() {
   const playing = engine.isPlaying();
+  const t = ui();
   document.body.dataset.playing = String(playing);
-  el.playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
+  el.playBtn.setAttribute('aria-label', playing ? t.pauseAria : t.playAria);
   el.playIcon.toggleAttribute('hidden', playing);
   el.pauseIcon.toggleAttribute('hidden', !playing);
 }
@@ -269,10 +322,11 @@ function setAutoMorph(enabled: boolean) {
 }
 
 function renderPlayMode() {
-  const meta = PLAY_MODE_META[playMode];
-  el.playModeIcon.innerHTML = meta.svg;
-  el.playModeBtn.setAttribute('aria-label', meta.label);
-  el.playModeBtn.title = `播放模式：${meta.label}（点击切换）`;
+  const t = ui();
+  const label = t.playModeLabels[playMode];
+  el.playModeIcon.innerHTML = PLAY_MODE_SVGS[playMode];
+  el.playModeBtn.setAttribute('aria-label', label);
+  el.playModeBtn.title = t.playModeTitle(label);
   document.body.dataset.playMode = playMode;
 }
 
@@ -293,7 +347,8 @@ function renderCueMarkers() {
 }
 
 function renderSongs() {
-  el.playlistCount.textContent = `${pieces.length} 首`;
+  const t = ui();
+  el.playlistCount.textContent = t.trackCount(pieces.length);
   el.songList.innerHTML = '';
 
   pieces.forEach((p, i) => {
@@ -311,7 +366,7 @@ function renderSongs() {
 
     btn.innerHTML = `
       <span class="song-icon">${iconInner}</span>
-      <span class="song-name">${p.title}</span>
+      <span class="song-name">${localizePieceTitle(p.id, p.title, lang)}</span>
       <span class="song-dur">${fmt(p.duration)}</span>
     `;
     btn.addEventListener('click', () => {
@@ -333,7 +388,7 @@ function renderModes() {
     btn.className = 'mode-tab';
     btn.dataset.mode = m.id;
     btn.setAttribute('aria-selected', String(i === modeIdx));
-    btn.innerHTML = `${MODE_FACE_SVGS[m.theme]}<span>${shortModeLabel(m.name)}</span>`;
+    btn.innerHTML = `${MODE_FACE_SVGS[m.theme]}<span>${localizeModeShort(m.name, lang)}</span>`;
     btn.addEventListener('click', () => {
       if (autoMorph) setAutoMorph(false);
       selectMode(i);
@@ -343,6 +398,7 @@ function renderModes() {
 }
 
 function renderScale() {
+  const t = ui();
   const piece = currentPiece();
   const mode = currentMode();
   const orig = piece.modes[0];
@@ -351,10 +407,10 @@ function renderScale() {
   const tonicMidi = 60 + piece.tonicPc;
 
   const changedLabels = mode.changedDegrees.map((idx) => degrees[idx] ?? String(idx + 1));
-  const summary = changedLabels.length ? changedLabels.join('·') : '原调 7 音';
-  el.scaleSummaryDesktop.textContent = changedLabels.length ? `音阶 ${summary}` : '音阶';
+  const summary = changedLabels.length ? changedLabels.join('·') : t.scaleChipOriginal;
+  el.scaleSummaryDesktop.textContent = changedLabels.length ? t.scaleChipPrefix(summary) : t.scaleChipDefault;
   el.scaleSummaryMobile.textContent = summary;
-  el.scalePopoverTitle.textContent = `${mode.name} · 七声音阶`;
+  el.scalePopoverTitle.textContent = t.scalePopoverTitle(localizeModeFull(mode.name, lang));
 
   el.scaleDegrees.innerHTML = '';
   mode.scalePitches.forEach((pitch, i) => {
@@ -384,8 +440,8 @@ function applyState() {
   document.body.dataset.theme = mode.theme;
   document.body.dataset.piece = piece.id;
   document.body.dataset.mode = mode.id;
-  el.nowPiece.textContent = piece.title;
-  el.nowMode.textContent = mode.name;
+  el.nowPiece.textContent = localizePieceTitle(piece.id, piece.title, lang);
+  el.nowMode.textContent = localizeModeFull(mode.name, lang);
   el.mascotArt.innerHTML = MASCOT_SVGS[mode.theme];
   el.skyDecor.innerHTML = SKY_DECOR_SVGS[mode.theme];
   renderSongs();
@@ -521,6 +577,7 @@ engine.onEnded(() => {
   }
 });
 
+el.langToggleBtn.addEventListener('click', () => setLang(lang === 'zh' ? 'en' : 'zh'));
 el.autoMorphBtn.addEventListener('click', () => setAutoMorph(!autoMorph));
 
 el.scaleToggleDesktop.addEventListener('click', () => setScaleOpen(!scaleOpen));
@@ -531,10 +588,11 @@ el.shareBtn.addEventListener('click', () => {
   if (!pieces.length) return;
   const piece = currentPiece();
   const mode = currentMode();
-  const { url, qrUrl } = buildShareUrls(piece.id, mode.id, autoMorph);
+  const { url, qrUrl } = buildShareUrls(piece.id, mode.id, autoMorph, lang);
   void shareDialog.open({
     scope: 'result',
-    brand: '大调转小调',
+    lang,
+    brand: ui().brand,
     piece,
     modeIndex: modeIdx,
     mode,
@@ -666,7 +724,7 @@ async function start() {
   const verEl = document.getElementById('appVersion');
   if (verEl) verEl.textContent = `v${__APP_VERSION__}`;
 
-  renderPlayMode();
+  applyStaticLang();
   pieces = (await (await fetch('/data/catalog.json')).json()) as Piece[];
 
   const params = new URLSearchParams(window.location.search);

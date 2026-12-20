@@ -1,9 +1,11 @@
 import QRCode from 'qrcode';
+import { localizeModeFull, localizePieceTitle, STRINGS, type Lang } from './i18n';
 import { PianoStage } from './visualizer';
 import type { ModeSpec, ModeTheme, Piece, PieceTimeline } from './types';
 
 export interface ShareCardPayload {
   scope: 'result';
+  lang: Lang;
   brand: string;
   piece: Piece;
   modeIndex: number;
@@ -16,10 +18,10 @@ export interface ShareCardPayload {
 }
 
 const INK = '#2b2438';
-const THEME_COLORS: Record<ModeTheme, { accent: string; soft: string; badgeInk: string; moodLabel: string }> = {
-  major: { accent: '#ffae2b', soft: '#fff0c7', badgeInk: '#2b2438', moodLabel: '晴朗大调' },
-  minor: { accent: '#4a8df8', soft: '#dcebff', badgeInk: '#ffffff', moodLabel: '雨夜自然小调' },
-  harmonic: { accent: '#6e62e8', soft: '#e5e2ff', badgeInk: '#ffffff', moodLabel: '冷月和声调式' }
+const THEME_COLORS: Record<ModeTheme, { accent: string; soft: string; badgeInk: string }> = {
+  major: { accent: '#ffae2b', soft: '#fff0c7', badgeInk: '#2b2438' },
+  minor: { accent: '#4a8df8', soft: '#dcebff', badgeInk: '#ffffff' },
+  harmonic: { accent: '#6e62e8', soft: '#e5e2ff', badgeInk: '#ffffff' }
 };
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -204,13 +206,14 @@ function drawCartoonMascot(ctx: CanvasRenderingContext2D, cx: number, cy: number
   ctx.restore();
 }
 
-export function buildShareUrls(pieceId: string, modeId: string, autoMorph: boolean): { url: string; qrUrl: string } {
+export function buildShareUrls(pieceId: string, modeId: string, autoMorph: boolean, lang: Lang = 'zh'): { url: string; qrUrl: string } {
   const base = new URL(window.location.href);
   base.search = '';
   base.hash = '';
   base.searchParams.set('piece', pieceId);
   base.searchParams.set('mode', modeId);
   if (autoMorph) base.searchParams.set('auto', '1');
+  if (lang === 'en') base.searchParams.set('lang', 'en');
   const url = base.toString();
 
   const qr = new URL(url);
@@ -229,6 +232,10 @@ export async function renderShareCardCanvas(payload: ShareCardPayload): Promise<
   if (!ctx) throw new Error('Canvas unavailable');
 
   const theme = THEME_COLORS[payload.mode.theme];
+  const t = STRINGS[payload.lang];
+  const pieceTitle = localizePieceTitle(payload.piece.id, payload.piece.title, payload.lang);
+  const modeName = localizeModeFull(payload.mode.name, payload.lang);
+  const origModeName = localizeModeFull(payload.piece.modes[0].name, payload.lang);
   const fontSans = '"PingFang SC", "Hiragino Maru Gothic ProN", "Fredoka", system-ui, sans-serif';
   const fontMono = 'ui-monospace, "SF Mono", Menlo, monospace';
 
@@ -269,9 +276,10 @@ export async function renderShareCardCanvas(payload: ShareCardPayload): Promise<
   ctx.fillText(payload.brand, innerX + 76, pad + 69);
 
   // Top-right mood pill
-  const pillText = payload.autoMorph ? `自动切调 · ${theme.moodLabel}` : theme.moodLabel;
+  const moodLabel = t.moodLabels[payload.mode.theme];
+  const pillText = payload.autoMorph ? t.cardAutoBadge(moodLabel) : moodLabel;
   ctx.font = `700 24px ${fontSans}`;
-  const pillW = Math.min(360, ctx.measureText(pillText).width + 48);
+  const pillW = Math.min(390, ctx.measureText(pillText).width + 48);
   const pillX = innerX + innerW - pillW;
   const pillY = pad + 44;
   ctx.fillStyle = theme.soft;
@@ -331,13 +339,12 @@ export async function renderShareCardCanvas(payload: ShareCardPayload): Promise<
   ctx.fillStyle = INK;
   ctx.font = `800 56px ${fontSans}`;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(payload.piece.title, innerX + 130, infoY + 30, innerW - 140);
+  ctx.fillText(pieceTitle, innerX + 130, infoY + 30, innerW - 140);
 
-  const origModeName = payload.piece.modes[0].name;
   const modeLine =
     payload.modeIndex === 0
-      ? `原版 ${payload.mode.name}`
-      : `${origModeName}  →  ${payload.mode.name}`;
+      ? t.cardOriginalPrefix(modeName)
+      : `${origModeName}  →  ${modeName}`;
   ctx.fillStyle = '#5c5370';
   ctx.font = `700 28px ${fontSans}`;
   ctx.fillText(modeLine, innerX + 130, infoY + 74, innerW - 140);
@@ -383,9 +390,7 @@ export async function renderShareCardCanvas(payload: ShareCardPayload): Promise<
   ctx.fillStyle = '#685f7a';
   ctx.font = `600 25px ${fontSans}`;
   ctx.textBaseline = 'middle';
-  const desc = payload.autoMorph
-    ? '已开启乐句自动切调：同一首经典钢琴曲，随乐句在晴朗大调与冷色小调间实时变形。'
-    : '实时无缝切换大调与小调，用眼睛和耳朵一起感受音阶偏移带来的情绪魔法。';
+  const desc = payload.autoMorph ? t.cardAutoDesc : t.cardManualDesc;
   ctx.fillText(desc, innerX, descY, innerW);
 
   // 7. Footer QR Bar
@@ -410,11 +415,11 @@ export async function renderShareCardCanvas(payload: ShareCardPayload): Promise<
   ctx.fillStyle = INK;
   ctx.font = `800 34px ${fontSans}`;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('扫码打开大调转小调', innerX, footY + 96);
+  ctx.fillText(t.cardScanTitle, innerX, footY + 96);
 
   ctx.fillStyle = '#5a516e';
   ctx.font = `600 24px ${fontSans}`;
-  ctx.fillText(`直达《${payload.piece.title}》 · 雅马哈 C5 三角钢琴实录`, innerX, footY + 142, innerW - 220);
+  ctx.fillText(t.cardScanSub(pieceTitle), innerX, footY + 142, innerW - 220);
 
   ctx.fillStyle = '#685f7a';
   ctx.font = `600 20px ${fontMono}`;
@@ -449,6 +454,7 @@ export interface ShareDialogController {
 
 export function setupShareDialog(): ShareDialogController {
   const dialog = document.getElementById('shareDialog') as HTMLDialogElement;
+  const titleEl = document.getElementById('shareDialogTitle') as HTMLHeadingElement;
   const closeBtn = document.getElementById('closeShareBtn') as HTMLButtonElement;
   const previewImg = document.getElementById('sharePreview') as HTMLImageElement;
   const statusEl = document.getElementById('shareStatus') as HTMLParagraphElement;
@@ -458,8 +464,10 @@ export function setupShareDialog(): ShareDialogController {
   const copyBtn = document.getElementById('copyLinkBtn') as HTMLButtonElement;
 
   let revision = 0;
+  let currentLang: Lang = 'zh';
   let currentUrl = '';
   let currentPieceId = '';
+  let currentPieceTitle = '';
   let currentFile: File | null = null;
   let objectUrl = '';
 
@@ -477,6 +485,7 @@ export function setupShareDialog(): ShareDialogController {
   });
 
   copyBtn.addEventListener('click', async () => {
+    const t = STRINGS[currentLang];
     let copied = false;
     try {
       await navigator.clipboard.writeText(currentUrl);
@@ -490,41 +499,54 @@ export function setupShareDialog(): ShareDialogController {
         copied = false;
       }
     }
-    statusEl.textContent = copied ? '已复制分享链接！' : '已选中链接，请按系统菜单复制。';
+    statusEl.textContent = copied ? t.shareCopied : t.shareCopyFallback;
     if (copied) track('share_link_copy');
   });
 
   downloadBtn.addEventListener('click', () => {
     track('share_card_download');
-    statusEl.textContent = '已开始下载 PNG 分享卡片。';
+    statusEl.textContent = STRINGS[currentLang].shareDownloading;
   });
 
   nativeBtn.addEventListener('click', async () => {
     if (!currentFile) return;
+    const t = STRINGS[currentLang];
     try {
       await navigator.share({
         files: [currentFile],
-        title: '大调转小调',
-        text: `在大调转小调听《${currentFile.name.split('·')[0].trim()}》大小调无缝切换`,
+        title: t.brand,
+        text: t.shareNativeText(currentPieceTitle),
         url: currentUrl
       });
       track('share_card_native');
-      statusEl.textContent = '分享成功！';
+      statusEl.textContent = t.shareNativeSuccess;
     } catch (err) {
       const name = err instanceof Error ? err.name : '';
-      statusEl.textContent = name === 'AbortError' ? '已取消分享。' : '当前浏览器不支持直接分享图片，可点击下载 PNG 或复制链接。';
+      statusEl.textContent = name === 'AbortError' ? t.shareNativeCancelled : t.shareNativeUnsupported;
     }
   });
 
   async function open(payload: ShareCardPayload) {
     const token = ++revision;
+    currentLang = payload.lang;
+    const t = STRINGS[currentLang];
+    const pieceTitle = localizePieceTitle(payload.piece.id, payload.piece.title, currentLang);
+    const modeName = localizeModeFull(payload.mode.name, currentLang);
     currentUrl = payload.url;
     currentPieceId = payload.piece.id;
+    currentPieceTitle = pieceTitle;
     currentFile = null;
+
+    titleEl.textContent = t.shareDialogTitle;
+    closeBtn.setAttribute('aria-label', t.shareCloseAria);
+    urlInput.setAttribute('aria-label', t.shareUrlAria);
+    downloadBtn.textContent = t.downloadPng;
+    nativeBtn.textContent = t.nativeShare;
+    copyBtn.textContent = t.copyLink;
     urlInput.value = payload.url;
     track('share_card_open');
 
-    statusEl.textContent = '正在生成分享卡片…';
+    statusEl.textContent = t.shareGenerating;
     previewImg.hidden = true;
     downloadBtn.hidden = true;
     nativeBtn.hidden = true;
@@ -547,15 +569,15 @@ export function setupShareDialog(): ShareDialogController {
       if (!blob) throw new Error('PNG encoding failed');
 
       objectUrl = URL.createObjectURL(blob);
-      const filename = `${payload.piece.title} · ${payload.mode.name} · 大调转小调.png`;
+      const filename = `${pieceTitle} - ${modeName} - ${t.brand}.png`;
       previewImg.src = objectUrl;
-      previewImg.alt = `《${payload.piece.title}》${payload.mode.name} 大调转小调分享卡片`;
+      previewImg.alt = `${pieceTitle} (${modeName}) — ${t.brand}`;
       downloadBtn.href = objectUrl;
       downloadBtn.download = filename;
 
       previewImg.hidden = false;
       downloadBtn.hidden = false;
-      statusEl.textContent = '分享卡片已生成，可保存图片或复制链接。';
+      statusEl.textContent = t.shareReady;
 
       if (typeof File === 'function' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
         const file = new File([blob], filename, { type: 'image/png' });
@@ -570,7 +592,7 @@ export function setupShareDialog(): ShareDialogController {
       }
     } catch {
       if (token === revision) {
-        statusEl.textContent = '卡片生成遇到问题，你仍可直接复制下方链接分享。';
+        statusEl.textContent = t.shareFailed;
       }
     }
   }

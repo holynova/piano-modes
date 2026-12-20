@@ -17,7 +17,27 @@ export const PIECE_TITLES_EN: Record<string, string> = {
   traumerei: 'Träumerei',
   prayer: "A Maiden's Prayer",
   canon: 'Canon in D',
-  elise: 'Für Elise'
+  elise: 'Für Elise',
+  bwv846: 'Bach Prelude in C',
+  clair: 'Clair de Lune',
+  pathetique2: 'Pathétique Adagio',
+  raindrop: 'Raindrop Prelude',
+  tristesse: 'Chopin Tristesse',
+  impromptu90: 'Schubert Impromptu',
+  farewell: 'Farewell Waltz',
+  sospiro: 'Un Sospiro',
+  nocturne27: 'Chopin Nocturne Op.27',
+  heroic: 'Heroic Polonaise',
+  moonlight1: 'Moonlight Sonata I',
+  turca: 'Turkish March',
+  nocturne20: 'Nocturne in C# Minor',
+  waltz64: 'Waltz Op.64 No.2',
+  june: 'June: Barcarolle',
+  prelude4: 'Prelude Op.28 No.4',
+  revolutionary: 'Revolutionary Etude',
+  campanella: 'La Campanella',
+  rach_csm: 'Rachmaninoff Prelude',
+  ballade1: 'Chopin Ballade No.1'
 };
 
 const MODE_TERMS_EN: Record<string, string> = {

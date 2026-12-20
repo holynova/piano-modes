@@ -25,7 +25,7 @@
 
     <!-- One-sentence value -->
     <text x="2" y="166" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#4f4661">把熟悉的钢琴曲，一键从大调变成小调。</text>
-    <text x="2" y="200" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Hiragino Sans GB, sans-serif" font-size="20" font-weight="600" fill="#776d8a">12 首经典名曲 · 65ms 锁步无断层切调 · 乐句自动变形</text>
+    <text x="2" y="200" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Hiragino Sans GB, sans-serif" font-size="20" font-weight="600" fill="#776d8a">32 首经典名曲 · 65ms 锁步无断层切调 · 乐句自动变形</text>
 
     <!-- Mood Chips Row -->
     <g transform="translate(0 226)">

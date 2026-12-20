@@ -5,6 +5,7 @@
 """Build expressive concert-piano audio tracks and synchronized mode data for Piano Modes."""
 from bisect import bisect_right
 from collections import defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 from pathlib import Path
@@ -1167,7 +1168,142 @@ PIECES_SPEC = [
 ]
 
 
-def encode_m4a(source_caf: Path, output_m4a: Path, duration: float):
+def _make_m2m(tname, maj, nat, harm):
+    return [
+        {"id": "major", "name": f"{tname} 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+         "scalePitches": maj, "changedDegrees": [], "shift": {}},
+        {"id": "natural_minor", "name": f"{tname} 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+         "scalePitches": nat, "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+        {"id": "harmonic_minor", "name": f"{tname} 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+         "scalePitches": harm, "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+    ]
+
+
+def _make_min2maj(tname, minor, maj, phr):
+    return [
+        {"id": "minor", "name": f"{tname} 小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
+         "scalePitches": minor, "changedDegrees": [], "shift": {}},
+        {"id": "major", "name": f"{tname} 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+         "scalePitches": maj, "changedDegrees": [2, 5, 6], "shift": {3: +1, 8: +1, 10: +1}},
+        {"id": "phrygian", "name": f"{tname} 弗里吉亚", "theme": "harmonic", "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+         "scalePitches": phr, "changedDegrees": [1, 6], "shift": {2: -1, 11: -1}},
+    ]
+
+
+def _human_builder(pid: str, cutoff_sec: float, tail_hold_from: float, extra_tail: float = 2.5):
+    def _build():
+        return extract_human_midi(LOCAL_MIDI / f"{pid}_human.mid", cutoff_sec=cutoff_sec, tail_hold_from=tail_hold_from, extra_tail=extra_tail)
+    return _build
+
+
+# 20 Additional Master Concert Human Recordings (ATEPP + MAESTRO v3.0.0)
+PIECES_SPEC.extend([
+    # --- 10 Major -> Minor ---
+    {
+        "id": "bwv846", "title": "巴赫 C 大调前奏曲", "direction": "major-to-minor", "tonicPc": 0, "reverb": 22,
+        "builder": _human_builder("bwv846", 58.13, 57.51, 2.4),
+        "modes": _make_m2m("C", ["C", "D", "E", "F", "G", "A", "B"], ["C", "D", "E♭", "F", "G", "A♭", "B♭"], ["C", "D", "E♭", "F", "G", "A♭", "B"]),
+    },
+    {
+        "id": "clair", "title": "德彪西月光", "direction": "major-to-minor", "tonicPc": 1, "reverb": 25,
+        "builder": _human_builder("clair", 69.25, 68.63, 2.8),
+        "modes": _make_m2m("D♭", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C♭"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C"]),
+    },
+    {
+        "id": "pathetique2", "title": "悲怆奏鸣曲慢板", "direction": "major-to-minor", "tonicPc": 8, "reverb": 23,
+        "builder": _human_builder("pathetique2", 59.08, 58.46, 2.6),
+        "modes": _make_m2m("A♭", ["A♭", "B♭", "C", "D♭", "E♭", "F", "G"], ["A♭", "B♭", "C♭", "D♭", "E♭", "F♭", "G♭"], ["A♭", "B♭", "C♭", "D♭", "E♭", "F♭", "G"]),
+    },
+    {
+        "id": "raindrop", "title": "肖邦雨滴前奏曲", "direction": "major-to-minor", "tonicPc": 1, "reverb": 24,
+        "builder": _human_builder("raindrop", 65.92, 65.30, 2.6),
+        "modes": _make_m2m("D♭", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C♭"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C"]),
+    },
+    {
+        "id": "tristesse", "title": "肖邦离别曲", "direction": "major-to-minor", "tonicPc": 4, "reverb": 24,
+        "builder": _human_builder("tristesse", 58.59, 57.97, 2.6),
+        "modes": _make_m2m("E", ["E", "F#", "G#", "A", "B", "C#", "D#"], ["E", "F#", "G", "A", "B", "C", "D"], ["E", "F#", "G", "A", "B", "C", "D#"]),
+    },
+    {
+        "id": "impromptu90", "title": "舒伯特即兴曲", "direction": "major-to-minor", "tonicPc": 6, "reverb": 24,
+        "builder": _human_builder("impromptu90", 67.13, 66.51, 2.6),
+        "modes": _make_m2m("G♭", ["G♭", "A♭", "B♭", "C♭", "D♭", "E♭", "F"], ["F#", "G#", "A", "B", "C#", "D", "E"], ["F#", "G#", "A", "B", "C#", "D", "E#"]),
+    },
+    {
+        "id": "farewell", "title": "肖邦告别圆舞曲", "direction": "major-to-minor", "tonicPc": 8, "reverb": 23,
+        "builder": _human_builder("farewell", 60.14, 59.52, 2.5),
+        "modes": _make_m2m("A♭", ["A♭", "B♭", "C", "D♭", "E♭", "F", "G"], ["A♭", "B♭", "C♭", "D♭", "E♭", "F♭", "G♭"], ["A♭", "B♭", "C♭", "D♭", "E♭", "F♭", "G"]),
+    },
+    {
+        "id": "sospiro", "title": "李斯特叹息", "direction": "major-to-minor", "tonicPc": 1, "reverb": 24,
+        "builder": _human_builder("sospiro", 65.56, 64.94, 2.6),
+        "modes": _make_m2m("D♭", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C♭"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C"]),
+    },
+    {
+        "id": "nocturne27", "title": "肖邦降D夜曲", "direction": "major-to-minor", "tonicPc": 1, "reverb": 24,
+        "builder": _human_builder("nocturne27", 59.11, 58.49, 2.6),
+        "modes": _make_m2m("D♭", ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C♭"], ["D♭", "E♭", "F♭", "G♭", "A♭", "B𝄫", "C"]),
+    },
+    {
+        "id": "heroic", "title": "英雄波兰舞曲", "direction": "major-to-minor", "tonicPc": 8, "reverb": 22,
+        "builder": _human_builder("heroic", 61.70, 61.08, 2.4),
+        "modes": _make_m2m("A♭", ["A♭", "B♭", "C", "D♭", "E♭", "F", "G"], ["A♭", "B♭", "C♭", "D♭", "E♭", "F♭", "G♭"], ["A♭", "B♭", "C♭", "D♭", "E♭", "F♭", "G"]),
+    },
+    # --- 10 Minor -> Major ---
+    {
+        "id": "moonlight1", "title": "贝多芬月光第一乐章", "direction": "minor-to-major", "tonicPc": 1, "reverb": 25,
+        "builder": _human_builder("moonlight1", 60.07, 59.45, 2.8),
+        "modes": _make_min2maj("C#", ["C#", "D#", "E", "F#", "G#", "A", "B/B#"], ["C#", "D#", "E#", "F#", "G#", "A#", "B#"], ["C#", "D", "E", "F#", "G#", "A", "B"]),
+    },
+    {
+        "id": "turca", "title": "土耳其进行曲", "direction": "minor-to-major", "tonicPc": 9, "reverb": 20,
+        "builder": _human_builder("turca", 59.32, 58.70, 2.2),
+        "modes": _make_min2maj("A", ["A", "B", "C", "D", "E", "F", "G/G#"], ["A", "B", "C#", "D", "E", "F#", "G#"], ["A", "B♭", "C", "D", "E", "F", "G"]),
+    },
+    {
+        "id": "nocturne20", "title": "升C小调夜曲", "direction": "minor-to-major", "tonicPc": 1, "reverb": 24,
+        "builder": _human_builder("nocturne20", 63.24, 62.62, 2.6),
+        "modes": _make_min2maj("C#", ["C#", "D#", "E", "F#", "G#", "A", "B/B#"], ["C#", "D#", "E#", "F#", "G#", "A#", "B#"], ["C#", "D", "E", "F#", "G#", "A", "B"]),
+    },
+    {
+        "id": "waltz64", "title": "升C小调圆舞曲", "direction": "minor-to-major", "tonicPc": 1, "reverb": 22,
+        "builder": _human_builder("waltz64", 67.86, 67.24, 2.4),
+        "modes": _make_min2maj("C#", ["C#", "D#", "E", "F#", "G#", "A", "B/B#"], ["C#", "D#", "E#", "F#", "G#", "A#", "B#"], ["C#", "D", "E", "F#", "G#", "A", "B"]),
+    },
+    {
+        "id": "june", "title": "柴可夫斯基六月船歌", "direction": "minor-to-major", "tonicPc": 7, "reverb": 24,
+        "builder": _human_builder("june", 57.25, 56.63, 2.6),
+        "modes": _make_min2maj("G", ["G", "A", "B♭", "C", "D", "E♭", "F/F#"], ["G", "A", "B", "C", "D", "E", "F#"], ["G", "A♭", "B♭", "C", "D", "E♭", "F"]),
+    },
+    {
+        "id": "prelude4", "title": "肖邦E小调前奏曲", "direction": "minor-to-major", "tonicPc": 4, "reverb": 25,
+        "builder": _human_builder("prelude4", 50.92, 50.30, 2.6),
+        "modes": _make_min2maj("E", ["E", "F#", "G", "A", "B", "C", "D/D#"], ["E", "F#", "G#", "A", "B", "C#", "D#"], ["E", "F", "G", "A", "B", "C", "D"]),
+    },
+    {
+        "id": "revolutionary", "title": "肖邦革命练习曲", "direction": "minor-to-major", "tonicPc": 0, "reverb": 22,
+        "builder": _human_builder("revolutionary", 64.45, 63.83, 2.4),
+        "modes": _make_min2maj("C", ["C", "D", "E♭", "F", "G", "A♭", "B♭/B"], ["C", "D", "E", "F", "G", "A", "B"], ["C", "D♭", "E♭", "F", "G", "A♭", "B♭"]),
+    },
+    {
+        "id": "campanella", "title": "李斯特钟", "direction": "minor-to-major", "tonicPc": 8, "reverb": 22,
+        "builder": _human_builder("campanella", 55.88, 55.26, 2.4),
+        "modes": _make_min2maj("G#", ["G#", "A#", "B", "C#", "D#", "E", "F#/F𝄪"], ["G#", "A#", "B#", "C#", "D#", "E#", "F𝄪"], ["G#", "A", "B", "C#", "D#", "E", "F#"]),
+    },
+    {
+        "id": "rach_csm", "title": "拉赫玛尼诺夫前奏曲", "direction": "minor-to-major", "tonicPc": 1, "reverb": 25,
+        "builder": _human_builder("rach_csm", 64.59, 63.97, 2.8),
+        "modes": _make_min2maj("C#", ["C#", "D#", "E", "F#", "G#", "A", "B/B#"], ["C#", "D#", "E#", "F#", "G#", "A#", "B#"], ["C#", "D", "E", "F#", "G#", "A", "B"]),
+    },
+    {
+        "id": "ballade1", "title": "肖邦第一叙事曲", "direction": "minor-to-major", "tonicPc": 7, "reverb": 24,
+        "builder": _human_builder("ballade1", 65.28, 64.66, 2.6),
+        "modes": _make_min2maj("G", ["G", "A", "B♭", "C", "D", "E♭", "F/F#"], ["G", "A", "B", "C", "D", "E", "F#"], ["G", "A♭", "B♭", "C", "D", "E♭", "F"]),
+    },
+])
+
+
+def encode_m4a(source_caf: Path, output_m4a: Path, duration: float, bitrate: str = "128k"):
     readings = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-i", str(source_caf), "-af", "ebur128=peak=true", "-f", "null", "-"],
         capture_output=True, text=True, check=True
@@ -1181,7 +1317,7 @@ def encode_m4a(source_caf: Path, output_m4a: Path, duration: float):
     )
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-i", str(source_caf), "-af", af,
-         "-c:a", "aac", "-b:a", "144k", "-movflags", "+faststart", str(output_m4a)],
+         "-c:a", "aac", "-b:a", bitrate, "-movflags", "+faststart", str(output_m4a)],
         check=True
     )
 
@@ -1200,87 +1336,86 @@ def main(only_ids=()):
         print("Compiling CoreAudio Grand Piano + CC64 Pedal renderer...", flush=True)
         subprocess.run(["swiftc", "-O", str(SWIFT_SRC), "-o", str(renderer)], check=True)
 
-        for spec in PIECES_SPEC:
-            if only_set and spec["id"] not in only_set and spec["id"] in existing:
-                catalog.append(existing[spec["id"]])
-                continue
-            base_notes, pedals, duration = spec["builder"]()
-            base_notes = arrange_voices(base_notes)
-            tonic = spec["tonicPc"]
+        def render_one_mode(args):
+            spec, m, base_notes, pedals, duration, tonic = args
+            shifted = []
+            pitches_list = []
+            changed_n = 0
+            for n in base_notes:
+                npitch = map_pitch(n["pitch"], tonic, m["shift"])
+                if npitch != n["pitch"]:
+                    changed_n += 1
+                pitches_list.append(npitch)
+                shifted.append(dict(start=n["start"], end=n["end"], pitch=npitch, velocity=n["velocity"]))
 
-            mode_pitches_by_id = {}
-            mode_entries = []
-
-            for m in spec["modes"]:
-                shifted = []
-                pitches_list = []
-                changed_n = 0
-                for n in base_notes:
-                    npitch = map_pitch(n["pitch"], tonic, m["shift"])
-                    if npitch != n["pitch"]:
-                        changed_n += 1
-                    pitches_list.append(npitch)
-                    shifted.append(dict(start=n["start"], end=n["end"], pitch=npitch, velocity=n["velocity"]))
-
-                shifted_arranged = arrange_voices(shifted)
-                mode_pitches_by_id[m["id"]] = pitches_list
-
-                score_json = tmp / f"{spec['id']}_{m['id']}.json"
-                caf_file = tmp / f"{spec['id']}_{m['id']}.caf"
-                m4a_file = AUDIO_DIR / f"{spec['id']}_{m['id']}.m4a"
-                score_json.write_text(json.dumps({"notes": shifted_arranged, "pedals": pedals}))
-                sf2_arg = str(SALAMANDER_SF2) if SALAMANDER_SF2.exists() else ""
-                reverb_wet = max(10, int(spec["reverb"]) - 6) if sf2_arg else spec["reverb"]
-                subprocess.run(
-                    [str(renderer), str(score_json), str(caf_file), str(duration), str(reverb_wet), sf2_arg],
-                    check=True
-                )
-                encode_m4a(caf_file, m4a_file, duration)
-
-                size_kb = m4a_file.stat().st_size / 1024
-                pct = changed_n / len(base_notes) * 100
-                print(
-                    f"  [{spec['title']}] {m['name']}: {duration:.1f}s, {len(base_notes)} notes, "
-                    f"{len(pedals)} pedals, {changed_n} altered ({pct:.1f}%), {size_kb:.0f} KB",
-                    flush=True
-                )
-
-                mode_entries.append({
-                    "id": m["id"],
-                    "name": m["name"],
-                    "theme": m["theme"],
-                    "formula": m["formula"],
-                    "scalePitches": m["scalePitches"],
-                    "changedDegrees": m["changedDegrees"],
-                    "audio": f"audio/{spec['id']}_{m['id']}.m4a",
-                    "shiftMap": {str(k): v for k, v in m["shift"].items()}
-                })
-
-            mode_ids = [m["id"] for m in spec["modes"]]
-            timeline = [
-                [
-                    round(n["start"], 4),
-                    round(n["end"], 4),
-                    n["pitch"],
-                    n["velocity"],
-                    *[mode_pitches_by_id[mid][idx] for mid in mode_ids]
-                ]
-                for idx, n in enumerate(base_notes)
-            ]
-
-            (DATA_DIR / f"{spec['id']}.json").write_text(
-                json.dumps({"id": spec["id"], "duration": duration, "notes": timeline}, separators=(",", ":"))
+            shifted_arranged = arrange_voices(shifted)
+            score_json = tmp / f"{spec['id']}_{m['id']}.json"
+            caf_file = tmp / f"{spec['id']}_{m['id']}.caf"
+            m4a_file = AUDIO_DIR / f"{spec['id']}_{m['id']}.m4a"
+            score_json.write_text(json.dumps({"notes": shifted_arranged, "pedals": pedals}))
+            sf2_arg = str(SALAMANDER_SF2) if SALAMANDER_SF2.exists() else ""
+            reverb_wet = max(10, int(spec["reverb"]) - 6) if sf2_arg else spec["reverb"]
+            subprocess.run(
+                [str(renderer), str(score_json), str(caf_file), str(duration), str(reverb_wet), sf2_arg],
+                check=True
             )
+            encode_m4a(caf_file, m4a_file, duration)
+            size_kb = m4a_file.stat().st_size / 1024
+            pct = changed_n / len(base_notes) * 100
+            print(
+                f"  [{spec['title']}] {m['name']}: {duration:.1f}s, {len(base_notes)} notes, "
+                f"{len(pedals)} pedals, {changed_n} altered ({pct:.1f}%), {size_kb:.0f} KB",
+                flush=True
+            )
+            return m["id"], pitches_list, {
+                "id": m["id"],
+                "name": m["name"],
+                "theme": m["theme"],
+                "formula": m["formula"],
+                "scalePitches": m["scalePitches"],
+                "changedDegrees": m["changedDegrees"],
+                "audio": f"audio/{spec['id']}_{m['id']}.m4a",
+                "shiftMap": {str(k): v for k, v in m["shift"].items()}
+            }
 
-            catalog.append({
-                "id": spec["id"],
-                "title": spec["title"],
-                "direction": spec["direction"],
-                "tonicPc": tonic,
-                "duration": duration,
-                "dataUrl": f"data/{spec['id']}.json",
-                "modes": mode_entries
-            })
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            for spec in PIECES_SPEC:
+                if only_set and spec["id"] not in only_set and spec["id"] in existing:
+                    catalog.append(existing[spec["id"]])
+                    continue
+                base_notes, pedals, duration = spec["builder"]()
+                base_notes = arrange_voices(base_notes)
+                tonic = spec["tonicPc"]
+
+                results = list(pool.map(render_one_mode, [(spec, m, base_notes, pedals, duration, tonic) for m in spec["modes"]]))
+                mode_pitches_by_id = {mid: plist for mid, plist, _ in results}
+                mode_entries = [entry for _, _, entry in results]
+
+                mode_ids = [m["id"] for m in spec["modes"]]
+                timeline = [
+                    [
+                        round(n["start"], 4),
+                        round(n["end"], 4),
+                        n["pitch"],
+                        n["velocity"],
+                        *[mode_pitches_by_id[mid][idx] for mid in mode_ids]
+                    ]
+                    for idx, n in enumerate(base_notes)
+                ]
+
+                (DATA_DIR / f"{spec['id']}.json").write_text(
+                    json.dumps({"id": spec["id"], "duration": duration, "notes": timeline}, separators=(",", ":"))
+                )
+
+                catalog.append({
+                    "id": spec["id"],
+                    "title": spec["title"],
+                    "direction": spec["direction"],
+                    "tonicPc": tonic,
+                    "duration": duration,
+                    "dataUrl": f"data/{spec['id']}.json",
+                    "modes": mode_entries
+                })
 
     (DATA_DIR / "catalog.json").write_text(
         json.dumps(catalog, ensure_ascii=False, indent=2),

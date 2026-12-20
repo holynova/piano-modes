@@ -11,7 +11,7 @@
     <text x="20" y="92" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="26" font-weight="900" fill="#2b2438">Human MIDI Input</text>
     <text x="20" y="128" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="600" fill="#685f7a">Keeps rubato, dynamics &amp;</text>
     <text x="20" y="156" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="600" fill="#685f7a">CC64 sustain pedal timing</text>
-    <text x="20" y="198" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="700" fill="#958ca8">MAESTRO · ATEPP · 12 Pieces</text>
+    <text x="20" y="198" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="700" fill="#958ca8">MAESTRO · ATEPP · 32 Pieces</text>
   </g>
 
   <path d="M 374 150 H 416 M 404 138 L 418 150 L 404 162" fill="none" stroke="#2b2438" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>

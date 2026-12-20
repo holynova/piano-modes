@@ -34,7 +34,27 @@ const SONG_ICONS: Record<string, string> = {
   traumerei: '<path d="M5 13.5h9.5a2.8 2.8 0 0 0 .3-5.6A4 4 0 0 0 7 6.8a3.2 3.2 0 0 0-2 6.7z"/>',
   prayer: '<path d="M10 3v14M3 10h14M5.5 5.5l9 9M14.5 5.5l-9 9"/>',
   canon: '<path d="M3 12c2-4 4-4 6 0s4 4 6 0 2-2 2-2"/>',
-  elise: '<path d="M10 16s-6-3.8-6-8a3.3 3.3 0 0 1 6-1.8A3.3 3.3 0 0 1 16 8c0 4.2-6 8-6 8z"/>'
+  elise: '<path d="M10 16s-6-3.8-6-8a3.3 3.3 0 0 1 6-1.8A3.3 3.3 0 0 1 16 8c0 4.2-6 8-6 8z"/>',
+  bwv846: '<path d="M4 15V5h12v10M8 5v6M12 5v6"/>',
+  clair: '<path d="M14.5 12.5A5.5 5.5 0 0 1 7.5 5.5a5.5 5.5 0 1 0 7 7zM14 5l.6 1.4L16 7l-1.4.6L14 9l-.6-1.4L12 7l1.4-.6z"/>',
+  pathetique2: '<path d="M10 4v12M6 8c2-2 6-2 8 0M6 12c2 2 6 2 8 0"/>',
+  raindrop: '<path d="M10 3.5C10 3.5 5.5 9 5.5 12a4.5 4.5 0 0 0 9 0c0-3-4.5-8.5-4.5-8.5z"/>',
+  tristesse: '<path d="M4 14c3-6 9-6 12 0M10 6v3M7 7.5l1 2M13 7.5l-1 2"/>',
+  impromptu90: '<path d="M4 11c2-5 5-5 6 0s4 5 6 0"/>',
+  farewell: '<path d="M4 10c2-4 5-4 6 0s4 4 6 0M10 4v2M10 14v2"/>',
+  sospiro: '<path d="M4 8.5h8.5a2.2 2.2 0 1 0-2.2-2.2M4 12.5h11a2 2 0 1 1-2 2"/>',
+  nocturne27: '<circle cx="10" cy="10" r="5.5"/><path d="M10 4.5v11"/>',
+  heroic: '<path d="M4 14l2-7 4 3 4-3 2 7z"/>',
+  moonlight1: '<path d="M14 13A5.8 5.8 0 0 1 7 6a5.8 5.8 0 1 0 7 7z"/>',
+  turca: '<path d="M5 15V5l10 3-10 3"/>',
+  nocturne20: '<path d="M10 4l1.5 3.5L15 9l-3.5 1.5L10 14l-1.5-3.5L5 9l3.5-1.5z"/>',
+  waltz64: '<circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="2"/>',
+  june: '<path d="M3 13c2 2 4 2 7 0s5-2 7 0M6 11l4-6 4 6z"/>',
+  prelude4: '<path d="M10 4v12M5 9l5 5 5-5"/>',
+  revolutionary: '<path d="M11 3L5 11h5l-1 6 6-8h-5z"/>',
+  campanella: '<path d="M10 3.5a4.5 4.5 0 0 1 4.5 4.5c0 3 1.5 4.5 1.5 4.5H4s1.5-1.5 1.5-4.5A4.5 4.5 0 0 1 10 3.5zM8.5 15a1.5 1.5 0 0 0 3 0"/>',
+  rach_csm: '<path d="M5 16V7l5-3 5 3v9M8 16v-4h4v4"/>',
+  ballade1: '<path d="M5 4h10v12H5zM8 8h4M8 11.5h4"/>'
 };
 
 const MASCOT_SVGS: Record<ModeTheme, string> = {

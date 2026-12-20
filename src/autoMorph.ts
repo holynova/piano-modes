@@ -77,6 +77,106 @@ export const AUTO_CUES: Record<string, PhraseCue[]> = {
     { time: 12.35, modeIdx: 1 },
     { time: 35.8, modeIdx: 2 },
     { time: 50.26, modeIdx: 0 }
+  ],
+  bwv846: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 14.89, modeIdx: 1 },
+    { time: 46.91, modeIdx: 2 }
+  ],
+  clair: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 16.0, modeIdx: 1 },
+    { time: 48.1, modeIdx: 2 }
+  ],
+  pathetique2: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 26.45, modeIdx: 1 },
+    { time: 41.57, modeIdx: 2 }
+  ],
+  raindrop: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 20.02, modeIdx: 1 },
+    { time: 45.5, modeIdx: 2 }
+  ],
+  tristesse: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 22.88, modeIdx: 1 },
+    { time: 34.63, modeIdx: 2 }
+  ],
+  impromptu90: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 25.11, modeIdx: 1 },
+    { time: 44.12, modeIdx: 2 }
+  ],
+  farewell: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 28.76, modeIdx: 1 },
+    { time: 44.78, modeIdx: 2 }
+  ],
+  sospiro: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 25.44, modeIdx: 1 },
+    { time: 42.94, modeIdx: 2 }
+  ],
+  nocturne27: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 18.11, modeIdx: 1 },
+    { time: 40.42, modeIdx: 2 }
+  ],
+  heroic: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 19.33, modeIdx: 1 },
+    { time: 40.14, modeIdx: 2 }
+  ],
+  moonlight1: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 20.16, modeIdx: 1 },
+    { time: 41.11, modeIdx: 2 }
+  ],
+  turca: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 22.01, modeIdx: 1 },
+    { time: 44.84, modeIdx: 2 }
+  ],
+  nocturne20: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 17.34, modeIdx: 1 },
+    { time: 48.93, modeIdx: 2 }
+  ],
+  waltz64: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 21.7, modeIdx: 1 },
+    { time: 41.95, modeIdx: 2 }
+  ],
+  june: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 26.08, modeIdx: 1 },
+    { time: 45.62, modeIdx: 2 }
+  ],
+  prelude4: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 20.35, modeIdx: 1 },
+    { time: 32.6, modeIdx: 2 }
+  ],
+  revolutionary: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 20.9, modeIdx: 1 },
+    { time: 41.62, modeIdx: 2 }
+  ],
+  campanella: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 25.18, modeIdx: 1 },
+    { time: 40.68, modeIdx: 2 }
+  ],
+  rach_csm: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 14.72, modeIdx: 1 },
+    { time: 44.73, modeIdx: 2 }
+  ],
+  ballade1: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 27.92, modeIdx: 1 },
+    { time: 40.08, modeIdx: 2 }
   ]
 };
 

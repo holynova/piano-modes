@@ -193,6 +193,7 @@ a:focus-visible {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  max-height: calc(clamp(380px, 56vh, 490px) + 156px);
 }
 
 .playlist-head {
@@ -239,6 +240,19 @@ a:focus-visible {
   padding: 6px;
   gap: 2px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(43, 36, 56, 0.22) transparent;
+}
+
+.song-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.song-list::-webkit-scrollbar-thumb {
+  background: rgba(43, 36, 56, 0.22);
+  border-radius: 999px;
 }
 
 .song-row {

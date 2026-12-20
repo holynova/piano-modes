@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">大调转小调 · Piano Modes</title>
+  <desc id="desc">把熟悉的钢琴曲一键从大调变成小调：12 首经典钢琴曲实时在 C 大调、自然小调与和声小调之间无缝切换，右侧以钢琴键盘示意 E→E♭、A→A♭、B→B♭ 降音变化与情绪切换。</desc>
+  <defs>
+    <pattern id="paper-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="1.4" fill="#2b2438" opacity="0.08"/>
+    </pattern>
+  </defs>
+
+  <!-- Warm dotted cartoon paper canvas -->
+  <rect x="4" y="4" width="1192" height="346" rx="28" fill="#fbf6ec" stroke="#2b2438" stroke-width="4"/>
+  <rect x="4" y="4" width="1192" height="346" rx="28" fill="url(#paper-dots)"/>
+  <!-- Subtle comic bottom lip -->
+  <path d="M 32 354 H 1168" stroke="#2b2438" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- LEFT: Project Identity + Plain-Language Promise -->
+  <g id="title-block" transform="translate(56 48)">
+    <!-- Eyebrow Pill -->
+    <rect x="0" y="0" width="246" height="38" rx="19" fill="#fff0c7" stroke="#2b2438" stroke-width="2.6"/>
+    <circle cx="22" cy="19" r="7" fill="#ffae2b" stroke="#2b2438" stroke-width="2"/>
+    <text x="38" y="25" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Hiragino Sans GB, sans-serif" font-size="18" font-weight="800" fill="#2b2438">交互式卡通钢琴调式工坊</text>
+
+    <!-- Main Title -->
+    <text x="0" y="114" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Hiragino Sans GB, sans-serif" font-size="68" font-weight="900" fill="#2b2438" letter-spacing="2">大调转小调</text>
+
+    <!-- One-sentence value -->
+    <text x="2" y="166" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Hiragino Sans GB, sans-serif" font-size="25" font-weight="700" fill="#4f4661">把熟悉的钢琴曲，一键从大调变成小调。</text>
+    <text x="2" y="200" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Hiragino Sans GB, sans-serif" font-size="20" font-weight="600" fill="#776d8a">12 首经典名曲 · 65ms 锁步无断层切调 · 乐句自动变形</text>
+
+    <!-- Mood Chips Row -->
+    <g transform="translate(0 226)">
+      <!-- Major -->
+      <rect x="0" y="3" width="144" height="44" rx="14" fill="#2b2438"/>
+      <rect x="0" y="0" width="144" height="44" rx="14" fill="#ffae2b" stroke="#2b2438" stroke-width="2.6"/>
+      <circle cx="26" cy="22" r="11" fill="#fff0c7" stroke="#2b2438" stroke-width="2"/>
+      <path d="M22 20c.8-1.4 2-1.4 2.8 0M27.2 20c.8-1.4 2-1.4 2.8 0" stroke="#2b2438" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <path d="M22 24.5c1.5 2.4 6.5 2.4 8 0" stroke="#2b2438" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <text x="46" y="29" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="20" font-weight="800" fill="#2b2438">大调欢快</text>
+
+      <!-- Natural Minor -->
+      <rect x="160" y="3" width="154" height="44" rx="14" fill="#2b2438"/>
+      <rect x="160" y="0" width="154" height="44" rx="14" fill="#4a8df8" stroke="#2b2438" stroke-width="2.6"/>
+      <circle cx="186" cy="22" r="11" fill="#dcebff" stroke="#2b2438" stroke-width="2"/>
+      <circle cx="182.5" cy="20.5" r="1.5" fill="#2b2438"/>
+      <circle cx="189.5" cy="20.5" r="1.5" fill="#2b2438"/>
+      <path d="M182.5 26.2c1.4-1.8 5.6-1.8 7 0" stroke="#2b2438" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <text x="206" y="29" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="20" font-weight="800" fill="#ffffff">自然小调</text>
+
+      <!-- Harmonic Minor -->
+      <rect x="330" y="3" width="154" height="44" rx="14" fill="#2b2438"/>
+      <rect x="330" y="0" width="154" height="44" rx="14" fill="#6e62e8" stroke="#2b2438" stroke-width="2.6"/>
+      <circle cx="356" cy="22" r="11" fill="#e5e2ff" stroke="#2b2438" stroke-width="2"/>
+      <path d="M351 21h4M357 21h4" stroke="#2b2438" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M352.5 25.6h7" stroke="#2b2438" stroke-width="1.8" stroke-linecap="round"/>
+      <text x="376" y="29" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="20" font-weight="800" fill="#ffffff">和声小调</text>
+    </g>
+  </g>
+
+  <!-- RIGHT: Project-Native Interactive Keyboard Formula Specimen (E->Eb, A->Ab, B->Bb) -->
+  <g id="piano-specimen" transform="translate(650 38)">
+    <!-- Card shadow + frame -->
+    <rect x="0" y="6" width="496" height="278" rx="22" fill="#2b2438"/>
+    <rect x="0" y="0" width="496" height="278" rx="22" fill="#dcebff" stroke="#2b2438" stroke-width="3.2"/>
+
+    <!-- Top sky strip inside specimen -->
+    <g transform="translate(22 18)">
+      <!-- Floating song badge -->
+      <rect x="0" y="2" width="214" height="38" rx="19" fill="#2b2438"/>
+      <rect x="0" y="0" width="214" height="38" rx="19" fill="#fffdf8" stroke="#2b2438" stroke-width="2.4"/>
+      <circle cx="22" cy="19" r="11" fill="#a8cbff" stroke="#2b2438" stroke-width="2"/>
+      <circle cx="18.5" cy="17.5" r="1.5" fill="#2b2438"/>
+      <circle cx="25.5" cy="17.5" r="1.5" fill="#2b2438"/>
+      <path d="M18.8 23.2c1.4-1.6 5-1.6 6.4 0" stroke="#2b2438" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      <text x="42" y="25" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="18" font-weight="800" fill="#2b2438">降 3 / 6 / 7 音</text>
+
+      <!-- Cute raincloud top-right -->
+      <g transform="translate(382 -4)">
+        <path d="M12 30h38a8 8 0 0 0 .6-16A12 12 0 0 0 27 10a10 10 0 0 0-15 20z" fill="#fffdf8" stroke="#2b2438" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="26" cy="21" r="1.8" fill="#2b2438"/>
+        <circle cx="38" cy="21" r="1.8" fill="#2b2438"/>
+        <path d="M29 25.5c1.5-1.6 4.5-1.6 6 0" stroke="#2b2438" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path d="M20 35l-2 6M31 36l-2 6M42 35l-2 6" stroke="#4a8df8" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <!-- Falling notes + ghost original outlines (showing real semitone shift!) -->
+    <g transform="translate(24 78)">
+      <!-- Shift arrow E -> Eb -->
+      <rect x="148" y="8" width="26" height="38" rx="7" fill="none" stroke="#2b2438" stroke-width="2" stroke-dasharray="5 4" opacity="0.38"/>
+      <rect x="114" y="8" width="26" height="38" rx="7" fill="#4a8df8" stroke="#2b2438" stroke-width="2.4"/>
+      <text x="112" y="1" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#2563eb">♭3</text>
+
+      <!-- Shift arrow A -> Ab -->
+      <rect x="336" y="4" width="26" height="42" rx="7" fill="none" stroke="#2b2438" stroke-width="2" stroke-dasharray="5 4" opacity="0.38"/>
+      <rect x="304" y="4" width="26" height="42" rx="7" fill="#4a8df8" stroke="#2b2438" stroke-width="2.4"/>
+      <text x="302" y="-3" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#2563eb">♭6</text>
+
+      <!-- Shift arrow B -> Bb -->
+      <rect x="402" y="14" width="26" height="32" rx="7" fill="none" stroke="#2b2438" stroke-width="2" stroke-dasharray="5 4" opacity="0.38"/>
+      <rect x="368" y="14" width="26" height="32" rx="7" fill="#6e62e8" stroke="#2b2438" stroke-width="2.4"/>
+      <text x="366" y="7" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#5b4fe0">♭7</text>
+
+      <!-- Unchanged C and G notes -->
+      <rect x="20" y="14" width="26" height="32" rx="7" fill="#7c7699" stroke="#2b2438" stroke-width="2.2"/>
+      <rect x="274" y="18" width="26" height="28" rx="7" fill="#7c7699" stroke="#2b2438" stroke-width="2.2"/>
+    </g>
+
+    <!-- 1-Octave Cartoon Piano Keyboard (C D E F G A B) -->
+    <g transform="translate(24 134)">
+      <!-- 7 White keys (each 64px wide, 128px tall) -->
+      <rect x="0"   y="0" width="64" height="126" rx="6" fill="#fffdf8" stroke="#2b2438" stroke-width="2.6"/>
+      <rect x="64"  y="0" width="64" height="126" rx="6" fill="#fffdf8" stroke="#2b2438" stroke-width="2.6"/>
+      <rect x="128" y="0" width="64" height="126" rx="6" fill="#fffdf8" stroke="#2b2438" stroke-width="2.6"/>
+      <rect x="192" y="0" width="64" height="126" rx="6" fill="#fffdf8" stroke="#2b2438" stroke-width="2.6"/>
+      <rect x="256" y="0" width="64" height="126" rx="6" fill="#fffdf8" stroke="#2b2438" stroke-width="2.6"/>
+      <rect x="320" y="0" width="64" height="126" rx="6" fill="#fffdf8" stroke="#2b2438" stroke-width="2.6"/>
+      <rect x="384" y="0" width="64" height="126" rx="6" fill="#fffdf8" stroke="#2b2438" stroke-width="2.6"/>
+
+      <!-- White key labels -->
+      <text x="25"  y="112" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#685f7a">C</text>
+      <text x="89"  y="112" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#685f7a">D</text>
+      <text x="153" y="112" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="700" fill="#b4abc4">E</text>
+      <text x="217" y="112" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#685f7a">F</text>
+      <text x="281" y="112" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#685f7a">G</text>
+      <text x="345" y="112" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="700" fill="#b4abc4">A</text>
+      <text x="409" y="112" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="700" fill="#b4abc4">B</text>
+
+      <!-- 5 Black keys (Eb, Ab, Bb highlighted in cool minor colors!) -->
+      <rect x="44"  y="0" width="40" height="78" rx="6" fill="#2b2438" stroke="#2b2438" stroke-width="2.4"/>
+      <rect x="108" y="0" width="40" height="78" rx="6" fill="#4a8df8" stroke="#2b2438" stroke-width="2.6"/>
+      <rect x="236" y="0" width="40" height="78" rx="6" fill="#2b2438" stroke="#2b2438" stroke-width="2.4"/>
+      <rect x="300" y="0" width="40" height="78" rx="6" fill="#4a8df8" stroke="#2b2438" stroke-width="2.6"/>
+      <rect x="364" y="0" width="40" height="78" rx="6" fill="#6e62e8" stroke="#2b2438" stroke-width="2.6"/>
+
+      <!-- Altered pitch labels on active black keys -->
+      <text x="115" y="64" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#ffffff">E♭</text>
+      <text x="307" y="64" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#ffffff">A♭</text>
+      <text x="371" y="64" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#ffffff">B♭</text>
+    </g>
+  </g>
+</svg>

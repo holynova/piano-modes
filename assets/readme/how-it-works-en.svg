@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="310" viewBox="0 0 1200 310" role="img" aria-labelledby="title desc">
+  <title id="title">How Seamless Mode Morphing Works</title>
+  <desc id="desc">Three-stage architecture: 1 original MIDI/concert score maps to 3 parallel Yamaha C5 mode tracks (Major, Natural Minor, Harmonic Minor), played in Web Audio lockstep with 65ms crossfades.</desc>
+  <rect x="4" y="4" width="1192" height="298" rx="24" fill="#fbf6ec" stroke="#2b2438" stroke-width="3.6"/>
+
+  <g transform="translate(40 38)">
+    <rect x="0" y="5" width="320" height="224" rx="18" fill="#2b2438"/>
+    <rect x="0" y="0" width="320" height="224" rx="18" fill="#fffdf8" stroke="#2b2438" stroke-width="2.8"/>
+    <rect x="20" y="20" width="108" height="30" rx="15" fill="#fff0c7" stroke="#2b2438" stroke-width="2"/>
+    <text x="34" y="41" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#2b2438">01 SCORE</text>
+    <text x="20" y="92" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="26" font-weight="900" fill="#2b2438">Human MIDI Input</text>
+    <text x="20" y="128" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="600" fill="#685f7a">Keeps rubato, dynamics &amp;</text>
+    <text x="20" y="156" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="600" fill="#685f7a">CC64 sustain pedal timing</text>
+    <text x="20" y="198" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="700" fill="#958ca8">MAESTRO · ATEPP · 12 Pieces</text>
+  </g>
+
+  <path d="M 374 150 H 416 M 404 138 L 418 150 L 404 162" fill="none" stroke="#2b2438" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g transform="translate(432 38)">
+    <rect x="0" y="5" width="336" height="224" rx="18" fill="#2b2438"/>
+    <rect x="0" y="0" width="336" height="224" rx="18" fill="#fffdf8" stroke="#2b2438" stroke-width="2.8"/>
+    <rect x="20" y="20" width="108" height="30" rx="15" fill="#dcebff" stroke="#2b2438" stroke-width="2"/>
+    <text x="34" y="41" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#2b2438">02 MORPH</text>
+    <text x="20" y="92" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="26" font-weight="900" fill="#2b2438">3 Parallel C5 Tracks</text>
+    <rect x="20" y="114" width="296" height="30" rx="9" fill="#fff0c7" stroke="#2b2438" stroke-width="1.8"/>
+    <text x="32" y="135" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="800" fill="#2b2438">Major: 1 · 2 · 3 · 4 · 5 · 6 · 7</text>
+    <rect x="20" y="152" width="296" height="30" rx="9" fill="#dcebff" stroke="#2b2438" stroke-width="1.8"/>
+    <text x="32" y="173" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="800" fill="#2b2438">Natural Minor: ♭3 · ♭6 · ♭7</text>
+    <rect x="20" y="190" width="296" height="24" rx="8" fill="#e5e2ff"/>
+    <text x="32" y="208" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="17" font-weight="800" fill="#4f46a8">Harmonic Minor: ♭3 · ♭6 · ♮7</text>
+  </g>
+
+  <path d="M 782 150 H 824 M 812 138 L 826 150 L 812 162" fill="none" stroke="#2b2438" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g transform="translate(840 38)">
+    <rect x="0" y="5" width="320" height="224" rx="18" fill="#2b2438"/>
+    <rect x="0" y="0" width="320" height="224" rx="18" fill="#fffdf8" stroke="#2b2438" stroke-width="2.8"/>
+    <rect x="20" y="20" width="96" height="30" rx="15" fill="#e5e2ff" stroke="#2b2438" stroke-width="2"/>
+    <text x="34" y="41" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="800" fill="#2b2438">03 LIVE</text>
+    <text x="20" y="92" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="26" font-weight="900" fill="#2b2438">65ms Lockstep Flip</text>
+    <text x="20" y="128" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="600" fill="#685f7a">Web Audio crossfade with</text>
+    <text x="20" y="156" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="600" fill="#685f7a">phrase-synced auto-morph</text>
+    <text x="20" y="198" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="700" fill="#4a8df8">Yamaha C5 · Zero Drift</text>
+  </g>
+</svg>

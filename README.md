@@ -1,30 +1,51 @@
-# Piano Modes · 大调转小调
-
-An interactive cartoon piano studio that morphs 12 famous melodies seamlessly between Major, Natural Minor, and Harmonic Minor / Phrygian in real time—complete with Yamaha C5 concert grand audio, exact key-lane visualization, and phrase-synced automatic mode switching.
-
-**[Open Live Demo](https://piano-modes.xiaosang.cc/)** · **[Mobile Demo Video (MP4)](https://piano-modes.xiaosang.cc/media/birthday-mobile-demo.mp4)** · **[GitHub](https://github.com/holynova/piano-modes)** · **[中文说明](README.zh-CN.md)** · `v1.0.0`
-
-![Piano Modes desktop studio playing Happy Birthday in C Natural Minor](assets/screenshot.png)
-
-## Mobile Demo — *Happy Birthday* Auto-Morph (30s with Audio)
-
-Click the mobile preview below to watch the full 30-second recorded mobile walkthrough of *Happy Birthday* (`C Major` → `C Natural Minor` at `0:13` → `C Harmonic Minor` at `0:20`, rendered with Yamaha C5 grand piano audio):
-
 <p align="center">
-  <a href="https://piano-modes.xiaosang.cc/media/birthday-mobile-demo.mp4">
-    <img src="assets/screenshot-mobile.png" alt="Mobile demo of Happy Birthday auto-morphing from C Major to C Natural Minor" width="290" />
-  </a>
+  <img src="./assets/readme/hero-en.svg" width="100%" alt="Piano Modes — Flip familiar piano classics seamlessly between Major and Minor" />
 </p>
 
-Local repository video file: [assets/birthday-mobile-demo.mp4](assets/birthday-mobile-demo.mp4)
+<p align="center">
+  <strong><a href="https://piano-modes.xiaosang.cc/">Open Live Demo</a></strong> ·
+  <a href="https://github.com/holynova/piano-modes">GitHub</a> ·
+  <a href="./README.zh-CN.md">中文说明</a> ·
+  <code>v1.1.1</code>
+</p>
 
-## Highlights
+> **Flip familiar piano classics seamlessly between Major and Minor.**
+> Pick from 12 well-known piano pieces and hear happy melodies turn rainy and melancholic in real time—with zero audio drift, proportional piano keys, and phrase-synced automatic mode switching.
 
-- **Zero-Drift Seamless Mode Morphing**: All 3 modes of each piece play in sample-accurate Web Audio lockstep and crossfade in 65 ms—switch mid-phrase via buttons or keys `1` / `2` / `3` with no audio hiccup.
-- **Phrase-Synced Auto-Morph (Default On)**: Hand-marked phrase boundaries automatically flip between sunny Major and cool Minor right on musical downbeats, shown as colored cue dots along the progress bar.
-- **12 Classic Pieces (36 Yamaha C5 Tracks)**: Includes 4 authentic human concert recordings (Chopin *Nocturne Op. 9 No. 2* from MAESTRO, Horowitz *Träumerei* & Kempff *Für Elise* from ATEPP, *A Maiden's Prayer*) alongside *Happy Birthday*, *Twinkle Twinkle*, *Frère Jacques* (Mahler's D-minor funeral march), *Jingle Bells*, Mendelssohn's *Wedding March*, *Super Mario Bros.*, *Ode to Joy*, and *Canon in D*.
-- **Exact Key-Lane Alignment & Animated Mood Mascots**: Non-overlapping piano key lanes show dashed ghost original notes next to shifted notes, popping out animated cartoon faces, raindrops, clouds, and crescent moons when altered notes hit the keys.
-- **One-Click Share Card**: Generates a 1080×1360 cartoon PNG card with a live piano-roll snapshot, scale transformation bar, and scannable deep-link QR code.
+## Watch *Happy Birthday* Auto-Morph (Inline with Sound)
+
+Play directly below—the piece starts in sunny **C Major** (`0:00`), flips on the phrase downbeat into rainy **C Natural Minor** (`0:13`, flattening `E♭ · A♭ · B♭`), and shifts into midnight **C Harmonic Minor** (`0:20`) with live Yamaha C5 grand piano audio:
+
+https://github.com/user-attachments/assets/aa7c1009-4d1c-42a5-a755-1959c2fa7de8
+
+## Desktop & Mobile
+
+<p align="center">
+  <img src="./assets/screenshot.png" width="71%" alt="Piano Modes desktop studio playing Happy Birthday in C Major" />
+  &nbsp;
+  <img src="./assets/screenshot-mobile.png" width="23%" alt="Piano Modes mobile layout with floating song switcher and bottom transport controls" />
+</p>
+
+## How It Works
+
+<p align="center">
+  <img src="./assets/readme/how-it-works-en.svg" width="100%" alt="Three-stage pipeline: Human MIDI score to 3 parallel Yamaha C5 mode tracks to 65ms lockstep Web Audio crossfade" />
+</p>
+
+- **65 ms Lockstep Crossfade**: All 3 modes of each piece run in sample-accurate Web Audio sync—click a mode tab or press `1` / `2` / `3` mid-phrase with zero tempo hiccup.
+- **Phrase-Synced Auto-Morph**: Hand-verified phrase cues appear as colored dots along the progress bar and flip automatically on musical breaths (toggle anytime).
+- **Exact Key-Lane Alignment**: Dashed ghost bars show each note's original pitch beside the flattened key, popping cartoon faces, raindrops, clouds, and moons on altered strikes.
+- **Foldable Scale Ruler & Share Card**: Open the `Scale` chip to audition individual degrees (`♭3 · ♭6 · ♭7`), or export a 1080×1360 cartoon PNG share card with a deep-link QR code.
+
+## 12 Built-In Pieces (36 Yamaha C5 Tracks)
+
+| Piece | Source / Style | Modes Included |
+| --- | --- | --- |
+| *Happy Birthday*, *Twinkle Twinkle*, *Jingle Bells*, *Ode to Joy* | Expressive solo piano | Major · Natural Minor · Harmonic Minor |
+| *Frère Jacques* (Mahler Symphony No. 1), *Wedding March*, *Super Mario Bros.*, *Canon in D* | Classic Major → Minor flips | Major · Natural Minor · Harmonic Minor |
+| Chopin *Nocturne Op. 9 No. 2* | MAESTRO concert recording | E♭ Major · E♭ Natural Minor · E♭ Harmonic Minor |
+| Schumann *Träumerei* & Beethoven *Für Elise* | ATEPP Horowitz & Kempff | Original · Parallel Minor / Major · Harmonic / Phrygian |
+| *A Maiden's Prayer* | Expressive classical arrangement | E♭ Major · E♭ Natural Minor · E♭ Harmonic Minor |
 
 ## Local Development
 
@@ -35,13 +56,17 @@ pnpm run build      # Typecheck + production build into dist/
 pnpm run deploy     # Build and deploy to Cloudflare Workers
 ```
 
-### Import Your Own Piano Audio or MIDI
+Import any local piano MP3/WAV or MIDI file to automatically detect its key and render 3 synchronized mode tracks:
 
 ```bash
 pnpm run import ~/Downloads/piano.mp3 --id my_song --title "My Song"
 pnpm run build
 ```
 
-## Mobile Quick Access
+## Scan on Mobile
 
-<a href="https://piano-modes.xiaosang.cc/"><img src="assets/qr.png" alt="Scan to open Piano Modes on mobile" width="128" /></a>
+<p align="center">
+  <a href="https://piano-modes.xiaosang.cc/">
+    <img src="./assets/qr.png" width="128" alt="Scan QR code to open Piano Modes on mobile" />
+  </a>
+</p>

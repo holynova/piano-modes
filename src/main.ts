@@ -1,0 +1,674 @@
+import './style.css';
+import { PianoEngine } from './audioEngine';
+import { getAutoModeAt, getPhraseCues } from './autoMorph';
+import { buildShareUrls, setupShareDialog } from './shareCard';
+import { PianoStage } from './visualizer';
+import type { ModeSpec, ModeTheme, NoteEvent, Piece, PieceTimeline } from './types';
+
+type PlayMode = 'list' | 'single' | 'shuffle';
+
+const MAJOR_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
+const MINOR_SEMITONES = [0, 2, 3, 5, 7, 8, 10];
+
+const fmt = (s: number) => `${Math.floor(s / 60)}:${Math.floor(s % 60).toString().padStart(2, '0')}`;
+const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+const SONG_ICONS: Record<string, string> = {
+  birthday: '<path d="M4 15h12v-4H4v4zm1-4V8.5M10 11V7.5M15 11V8.5M10 4.5v1"/>',
+  twinkle: '<path d="M10 3l2.2 4.5 5 .7-3.6 3.5.9 5L10 14.3 5.5 16.7l.9-5L2.8 8.2l5-.7z"/>',
+  frere: '<circle cx="6" cy="6.5" r="2"/><circle cx="14" cy="6.5" r="2"/><circle cx="10" cy="11.5" r="5"/>',
+  jingle: '<path d="M10 3.5a4.5 4.5 0 0 1 4.5 4.5c0 3 1.5 4.5 1.5 4.5H4s1.5-1.5 1.5-4.5A4.5 4.5 0 0 1 10 3.5zM8.5 15a1.5 1.5 0 0 0 3 0"/>',
+  wedding: '<circle cx="8" cy="11" r="4.2"/><circle cx="13" cy="11" r="4.2"/><path d="M10.5 4.5l1.5 2-1.5 1.5L9 6.5z"/>',
+  mario: '<path d="M4 11a6 6 0 0 1 12 0H4zM7 11v4.5a1.5 1.5 0 0 0 1.5 1.5h3a1.5 1.5 0 0 0 1.5-1.5V11"/>',
+  ode: '<path d="M7 15V5l9-1.5V13"/><circle cx="5.2" cy="15" r="2"/><circle cx="14.2" cy="13.2" r="2"/>',
+  nocturne: '<path d="M14.5 12.2A5.5 5.5 0 0 1 7.8 5.5a5.5 5.5 0 1 0 6.7 6.7z"/>',
+  traumerei: '<path d="M5 13.5h9.5a2.8 2.8 0 0 0 .3-5.6A4 4 0 0 0 7 6.8a3.2 3.2 0 0 0-2 6.7z"/>',
+  prayer: '<path d="M10 3v14M3 10h14M5.5 5.5l9 9M14.5 5.5l-9 9"/>',
+  canon: '<path d="M3 12c2-4 4-4 6 0s4 4 6 0 2-2 2-2"/>',
+  elise: '<path d="M10 16s-6-3.8-6-8a3.3 3.3 0 0 1 6-1.8A3.3 3.3 0 0 1 16 8c0 4.2-6 8-6 8z"/>'
+};
+
+const MASCOT_SVGS: Record<ModeTheme, string> = {
+  major: `
+    <svg viewBox="0 0 44 44" fill="none">
+      <g class="m-sun-rays" stroke="#2b2438" stroke-width="2" stroke-linecap="round">
+        <path d="M22 2v3M22 39v3M2 22h3M39 22h3M7.5 7.5l2.2 2.2M34.3 34.3l2.2 2.2M36.5 7.5l-2.2 2.2M9.7 34.3l-2.2 2.2"/>
+      </g>
+      <g class="m-body">
+        <circle cx="22" cy="22" r="13.5" fill="#ffd15c" stroke="#2b2438" stroke-width="2.2"/>
+        <ellipse cx="14.5" cy="24.2" rx="2.6" ry="1.6" fill="#ff8f8f" opacity="0.8"/>
+        <ellipse cx="29.5" cy="24.2" rx="2.6" ry="1.6" fill="#ff8f8f" opacity="0.8"/>
+        <g class="m-eyes" stroke="#2b2438" stroke-width="2.1" stroke-linecap="round" fill="none">
+          <path d="M14.5 20.5c1-2.1 3-2.1 4 0"/>
+          <path d="M25.5 20.5c1-2.1 3-2.1 4 0"/>
+        </g>
+        <path d="M17.2 24.8c1.2 3.8 8.4 3.8 9.6 0z" fill="#ff736a" stroke="#2b2438" stroke-width="1.8" stroke-linejoin="round"/>
+      </g>
+    </svg>
+  `,
+  minor: `
+    <svg viewBox="0 0 44 44" fill="none">
+      <g class="m-body">
+        <circle cx="22" cy="24" r="13" fill="#a8cbff" stroke="#2b2438" stroke-width="2.2"/>
+        <path d="M13 13.5h18a3.2 3.2 0 0 0 .2-6.4A4.6 4.6 0 0 0 22.3 5a4.2 4.2 0 0 0-8.1 1.6A3.4 3.4 0 0 0 13 13.5z" fill="#dcebff" stroke="#2b2438" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M14 19.5l3.5-1.4M30 19.5l-3.5-1.4" stroke="#2b2438" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="16.8" cy="23.2" r="2.1" fill="#2b2438"/>
+        <circle cx="27.2" cy="23.2" r="2.1" fill="#2b2438"/>
+        <circle cx="17.5" cy="22.4" r="0.7" fill="#ffffff"/>
+        <circle cx="27.9" cy="22.4" r="0.7" fill="#ffffff"/>
+        <path class="m-tear" d="M29.4 25.5c1.5 2.2 1.5 3.7 0 4.4-1.5-.7-1.5-2.2 0-4.4z" fill="#4a8df8" stroke="#2b2438" stroke-width="1.2"/>
+        <path d="M18.2 30.2c1.4-2.2 6.2-2.2 7.6 0" stroke="#2b2438" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </svg>
+  `,
+  harmonic: `
+    <svg viewBox="0 0 44 44" fill="none">
+      <path class="m-star-1" d="M8 9l1.2 2.4L11.6 12.6 9.2 13.8 8 16.2 6.8 13.8 4.4 12.6 6.8 11.4z" fill="#b8b1ff" stroke="#2b2438" stroke-width="1.2"/>
+      <path class="m-star-2" d="M36 6l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#6e62e8"/>
+      <g class="m-body">
+        <path d="M11 33l4.5-4.5L22 31l6.5-2.5L33 33l-11 4z" fill="#6e62e8" stroke="#2b2438" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="22" cy="22.5" r="12.5" fill="#d8d3ff" stroke="#2b2438" stroke-width="2.2"/>
+        <g class="m-eyes">
+          <path d="M14.2 21.2h5.2a2.6 2.6 0 0 1-5.2 0z" fill="#2b2438"/>
+          <path d="M24.6 21.2h5.2a2.6 2.6 0 0 1-5.2 0z" fill="#2b2438"/>
+          <path d="M13.5 21h6.5M24 21h6.5" stroke="#2b2438" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <path d="M23.5 14.5a2.4 2.4 0 0 1-3-3 2.5 2.5 0 1 0 3 3z" fill="#6e62e8"/>
+        <path d="M18.8 27.6c2.2.8 4.6.4 6.4-1" stroke="#2b2438" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </svg>
+  `
+};
+
+const SKY_DECOR_SVGS: Record<ModeTheme, string> = {
+  major: `
+    <svg viewBox="0 0 64 48" fill="none">
+      <g class="m-sun-rays" style="transform-origin:42px 20px" stroke="#ffae2b" stroke-width="2.4" stroke-linecap="round">
+        <path d="M42 4v4M42 32v4M26 20h4M54 20h4M31 9l2.8 2.8M50.2 28.2L53 31M53 9l-2.8 2.8M33.8 28.2L31 31"/>
+      </g>
+      <circle cx="42" cy="20" r="8.5" fill="#ffd67a" stroke="#2b2438" stroke-width="2"/>
+      <path d="M38.8 19.5c.6-1.2 1.8-1.2 2.4 0M43.2 19.5c.6-1.2 1.8-1.2 2.4 0" stroke="#2b2438" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M39.5 22.5c1.2 1.6 3.8 1.6 5 0" stroke="#2b2438" stroke-width="1.5" stroke-linecap="round"/>
+      <path class="m-star-1" d="M14 14l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" fill="#ffae2b" stroke="#2b2438" stroke-width="1.2"/>
+    </svg>
+  `,
+  minor: `
+    <svg viewBox="0 0 64 48" fill="none">
+      <path d="M18 25h28a6 6 0 0 0 .5-12A9 9 0 0 0 29 10.2 7.5 7.5 0 0 0 18 25z" fill="#dcebff" stroke="#2b2438" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="28" cy="18.5" r="1.4" fill="#2b2438"/>
+      <circle cx="37" cy="18.5" r="1.4" fill="#2b2438"/>
+      <path d="M30.5 22c1-1.2 3-1.2 4 0" stroke="#2b2438" stroke-width="1.5" stroke-linecap="round"/>
+      <path class="m-drop-1" d="M24 29l-1.5 4.5" stroke="#4a8df8" stroke-width="2.2" stroke-linecap="round"/>
+      <path class="m-drop-2" d="M33 30l-1.5 4.5" stroke="#4a8df8" stroke-width="2.2" stroke-linecap="round"/>
+      <path class="m-drop-3" d="M42 29l-1.5 4.5" stroke="#4a8df8" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+  `,
+  harmonic: `
+    <svg viewBox="0 0 64 48" fill="none">
+      <path d="M47 28.5A11.5 11.5 0 0 1 32.5 14a12 12 0 1 0 14.5 14.5z" fill="#c0baff" stroke="#2b2438" stroke-width="2" stroke-linejoin="round"/>
+      <path class="m-star-1" d="M16 14l1.5 3.2 3.2 1.5-3.2 1.5L16 23.4l-1.5-3.2-3.2-1.5 3.2-1.5z" fill="#6e62e8" stroke="#2b2438" stroke-width="1.2"/>
+      <path class="m-star-2" d="M53 10l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#6e62e8"/>
+    </svg>
+  `
+};
+
+const MODE_FACE_SVGS: Record<ModeTheme, string> = {
+  major: `
+    <svg class="mode-face" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" fill="#ffd15c" stroke="#2b2438" stroke-width="2"/>
+      <path d="M8 10.5c.6-1.3 1.8-1.3 2.4 0M13.6 10.5c.6-1.3 1.8-1.3 2.4 0" stroke="#2b2438" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M8.5 14c1.2 2.5 5.8 2.5 7 0" stroke="#2b2438" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  `,
+  minor: `
+    <svg class="mode-face" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" fill="#a8cbff" stroke="#2b2438" stroke-width="2"/>
+      <circle cx="8.8" cy="10.8" r="1.3" fill="#2b2438"/>
+      <circle cx="15.2" cy="10.8" r="1.3" fill="#2b2438"/>
+      <path d="M16.8 12.8c.9 1.4.9 2.3 0 2.8-.9-.5-.9-1.4 0-2.8z" fill="#4a8df8" stroke="#2b2438" stroke-width="0.9"/>
+      <path d="M9 16c1-1.6 5-1.6 6 0" stroke="#2b2438" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  `,
+  harmonic: `
+    <svg class="mode-face" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" fill="#d8d3ff" stroke="#2b2438" stroke-width="2"/>
+      <path d="M7.5 11h3.8M12.7 11h3.8" stroke="#2b2438" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M9.5 15.6c1.6.5 3.6.2 5-.8" stroke="#2b2438" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  `
+};
+
+const PLAY_MODE_META: Record<PlayMode, { label: string; svg: string }> = {
+  list: {
+    label: '列表循环',
+    svg: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l2.5 2.5-2.5 2.5"/><path d="M3 9V7.5A1.5 1.5 0 0 1 4.5 6H17"/><path d="M5.5 16.5L3 14l2.5-2.5"/><path d="M17 11v1.5a1.5 1.5 0 0 1-1.5 1.5H3"/></svg>'
+  },
+  single: {
+    label: '单曲循环',
+    svg: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l2.5 2.5-2.5 2.5"/><path d="M3 9V7.5A1.5 1.5 0 0 1 4.5 6H17"/><path d="M5.5 16.5L3 14l2.5-2.5"/><path d="M17 11v1.5a1.5 1.5 0 0 1-1.5 1.5H3"/><path d="M10 8.2v3.6M9.2 9l.8-.8"/></svg>'
+  },
+  shuffle: {
+    label: '随机播放',
+    svg: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h2.5v2.5M14.5 16h2.5v-2.5"/><path d="M3 6h3.2l6.6 8H17"/><path d="M3 14h3.2l2-2.4M11.8 8.4L12.8 6H17"/></svg>'
+  }
+};
+
+const el = {
+  shareBtn: byId<HTMLButtonElement>('shareBtn'),
+  mascotStage: byId<HTMLButtonElement>('mascotStage'),
+  mascotArt: byId<HTMLDivElement>('mascotArt'),
+  skyDecor: byId<HTMLDivElement>('skyDecor'),
+  nowPiece: byId<HTMLSpanElement>('nowPiece'),
+  nowMode: byId<HTMLSpanElement>('nowMode'),
+  autoMorphBtn: byId<HTMLButtonElement>('autoMorphBtn'),
+  mobileListBtn: byId<HTMLButtonElement>('mobileListBtn'),
+  mobileListCount: byId<HTMLSpanElement>('mobileListCount'),
+  drawerBackdrop: byId<HTMLDivElement>('drawerBackdrop'),
+  playlistDrawer: byId<HTMLElement>('playlistDrawer'),
+  closeDrawerBtn: byId<HTMLButtonElement>('closeDrawerBtn'),
+  playlistCount: byId<HTMLSpanElement>('playlistCount'),
+  songList: byId<HTMLDivElement>('songList'),
+  canvas: byId<HTMLCanvasElement>('stage'),
+  loading: byId<HTMLDivElement>('loading'),
+  playModeBtn: byId<HTMLButtonElement>('playModeBtn'),
+  playModeIcon: byId<HTMLSpanElement>('playModeIcon'),
+  playModeText: byId<HTMLSpanElement>('playModeText'),
+  prevBtn: byId<HTMLButtonElement>('prevBtn'),
+  playBtn: byId<HTMLButtonElement>('playBtn'),
+  nextBtn: byId<HTMLButtonElement>('nextBtn'),
+  playIcon: document.getElementById('playIcon') as unknown as SVGSVGElement,
+  pauseIcon: document.getElementById('pauseIcon') as unknown as SVGSVGElement,
+  timeNow: byId<HTMLSpanElement>('timeNow'),
+  timeEnd: byId<HTMLSpanElement>('timeEnd'),
+  seek: byId<HTMLInputElement>('seek'),
+  cueMarkers: byId<HTMLDivElement>('cueMarkers'),
+  modeTabs: byId<HTMLDivElement>('modeTabs'),
+  scaleDegrees: byId<HTMLDivElement>('scaleDegrees'),
+  scalePlayBtn: byId<HTMLButtonElement>('scalePlayBtn')
+};
+
+const engine = new PianoEngine();
+const stage = new PianoStage(el.canvas, (midi) => engine.previewNote(midi));
+const shareDialog = setupShareDialog();
+const timelines = new Map<string, PieceTimeline>();
+
+let pieces: Piece[] = [];
+let pieceIdx = 0;
+let modeIdx = 0;
+let lastAltMode = 1;
+let playMode: PlayMode = 'list';
+let autoMorph = true;
+let seeking = false;
+let drawerOpen = false;
+
+const currentPiece = () => pieces[pieceIdx];
+const currentMode = (): ModeSpec => currentPiece().modes[modeIdx];
+
+function scaleSemitones(piece: Piece, mode: ModeSpec): number[] {
+  const base = piece.direction === 'major-to-minor' ? MAJOR_SEMITONES : MINOR_SEMITONES;
+  return base.map((s) => s + (mode.shiftMap[String(s)] ?? 0));
+}
+
+function syncUrl() {
+  if (!pieces.length) return;
+  const { url } = buildShareUrls(currentPiece().id, currentMode().id, autoMorph);
+  try {
+    window.history.replaceState(null, '', url);
+  } catch {
+    // ignore
+  }
+}
+
+function setDrawerOpen(open: boolean) {
+  drawerOpen = open;
+  el.playlistDrawer.classList.toggle('is-open', open);
+  el.drawerBackdrop.hidden = !open;
+  el.mobileListBtn.setAttribute('aria-expanded', String(open));
+}
+
+function syncPlayState() {
+  const playing = engine.isPlaying();
+  document.body.dataset.playing = String(playing);
+  el.playBtn.setAttribute('aria-label', playing ? '暂停' : '播放');
+  el.playIcon.toggleAttribute('hidden', playing);
+  el.pauseIcon.toggleAttribute('hidden', !playing);
+}
+
+function setAutoMorph(enabled: boolean) {
+  autoMorph = enabled;
+  document.body.dataset.auto = String(enabled);
+  el.autoMorphBtn.setAttribute('aria-pressed', String(enabled));
+  if (enabled && pieces.length) {
+    const targetMode = getAutoModeAt(currentPiece().id, engine.getTime());
+    if (targetMode !== modeIdx) {
+      applyModeChange(targetMode);
+    }
+  }
+  syncUrl();
+}
+
+function renderPlayMode() {
+  const meta = PLAY_MODE_META[playMode];
+  el.playModeIcon.innerHTML = meta.svg;
+  el.playModeText.textContent = meta.label;
+  el.playModeBtn.setAttribute('aria-label', meta.label);
+  el.playModeBtn.title = `播放模式：${meta.label}（点击切换）`;
+  document.body.dataset.playMode = playMode;
+}
+
+function renderCueMarkers() {
+  const piece = currentPiece();
+  const cues = getPhraseCues(piece.id);
+  el.cueMarkers.innerHTML = '';
+  cues.forEach((cue) => {
+    if (cue.time <= 0.1 || cue.time >= piece.duration) return;
+    const m = piece.modes[cue.modeIdx];
+    if (!m) return;
+    const dot = document.createElement('span');
+    dot.className = 'cue-dot';
+    dot.dataset.cueTheme = m.theme;
+    dot.style.left = `${(cue.time / piece.duration) * 100}%`;
+    el.cueMarkers.appendChild(dot);
+  });
+}
+
+function renderSongs() {
+  el.playlistCount.textContent = `${pieces.length} 首`;
+  el.mobileListCount.textContent = String(pieces.length);
+  el.songList.innerHTML = '';
+
+  pieces.forEach((p, i) => {
+    const active = i === pieceIdx;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.role = 'option';
+    btn.className = 'song-row';
+    btn.dataset.piece = p.id;
+    btn.setAttribute('aria-selected', String(active));
+    const iconSvg = SONG_ICONS[p.id] ?? SONG_ICONS.ode;
+    const leftLead = active
+      ? '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>'
+      : `<span class="song-num">${String(i + 1).padStart(2, '0')}</span>`;
+
+    btn.innerHTML = `
+      ${leftLead}
+      <span class="song-icon">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconSvg}</svg>
+      </span>
+      <span class="song-main">
+        <span class="song-name">${p.title}</span>
+      </span>
+      <span class="song-meta">${p.modes[0].name} · ${fmt(p.duration)}</span>
+    `;
+    btn.addEventListener('click', () => {
+      setDrawerOpen(false);
+      if (i !== pieceIdx) void selectPiece(i, true);
+      else if (!engine.isPlaying()) void togglePlay();
+    });
+    el.songList.appendChild(btn);
+  });
+}
+
+function renderModes() {
+  const piece = currentPiece();
+  el.modeTabs.innerHTML = '';
+  piece.modes.forEach((m, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.role = 'tab';
+    btn.className = 'mode-tab';
+    btn.dataset.mode = m.id;
+    btn.setAttribute('aria-selected', String(i === modeIdx));
+    btn.innerHTML = `${MODE_FACE_SVGS[m.theme]}<span>${m.name}</span>`;
+    btn.addEventListener('click', () => {
+      // Manual mode click takes priority and cleanly turns off auto-morph
+      if (autoMorph) setAutoMorph(false);
+      selectMode(i);
+    });
+    el.modeTabs.appendChild(btn);
+  });
+}
+
+function renderScale() {
+  const piece = currentPiece();
+  const mode = currentMode();
+  const orig = piece.modes[0];
+  const degrees = mode.formula.split(' · ');
+  const semis = scaleSemitones(piece, mode);
+  const tonicMidi = 60 + piece.tonicPc;
+
+  el.scaleDegrees.innerHTML = '';
+  mode.scalePitches.forEach((pitch, i) => {
+    const changed = mode.changedDegrees.includes(i);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'deg';
+    btn.dataset.changed = String(changed);
+    btn.setAttribute('aria-label', `${degrees[i]} ${pitch}`);
+    btn.innerHTML = changed
+      ? `<span class="deg-n">${degrees[i] ?? i + 1}</span><span class="deg-p"><s class="deg-from">${orig.scalePitches[i]}</s>→${pitch}</span>`
+      : `<span class="deg-n">${degrees[i] ?? i + 1}</span><span class="deg-p">${pitch}</span>`;
+    btn.addEventListener('click', () => {
+      const midi = tonicMidi + semis[i];
+      engine.previewNote(midi);
+      stage.flashKey(midi);
+      btn.classList.add('is-active');
+      window.setTimeout(() => btn.classList.remove('is-active'), 240);
+    });
+    el.scaleDegrees.appendChild(btn);
+  });
+}
+
+function applyState() {
+  const piece = currentPiece();
+  const mode = currentMode();
+  document.body.dataset.theme = mode.theme;
+  document.body.dataset.piece = piece.id;
+  document.body.dataset.mode = mode.id;
+  el.nowPiece.textContent = piece.title;
+  el.nowMode.textContent = autoMorph ? `${mode.name} · 自动切调` : mode.name;
+  el.mascotArt.innerHTML = MASCOT_SVGS[mode.theme];
+  el.skyDecor.innerHTML = SKY_DECOR_SVGS[mode.theme];
+  renderSongs();
+  renderModes();
+  renderScale();
+  renderCueMarkers();
+}
+
+function applyModeChange(idx: number) {
+  modeIdx = idx;
+  if (idx !== 0) lastAltMode = idx;
+  engine.setMode(idx);
+  stage.setMode(idx, currentMode());
+  applyState();
+  syncUrl();
+}
+
+function selectMode(idx: number) {
+  if (!pieces.length || idx === modeIdx) return;
+  applyModeChange(idx);
+}
+
+function pickNextIndex(delta: number): number {
+  if (pieces.length <= 1) return 0;
+  if (playMode === 'shuffle') {
+    let next = pieceIdx;
+    while (next === pieceIdx) {
+      next = Math.floor(Math.random() * pieces.length);
+    }
+    return next;
+  }
+  return (pieceIdx + delta + pieces.length) % pieces.length;
+}
+
+function stepPiece(delta: number, forcePlay?: boolean) {
+  if (!pieces.length) return;
+  const shouldPlay = forcePlay ?? engine.isPlaying();
+  const next = pickNextIndex(delta);
+  void selectPiece(next, shouldPlay);
+}
+
+async function fetchTimeline(piece: Piece): Promise<PieceTimeline> {
+  const hit = timelines.get(piece.id);
+  if (hit) return hit;
+  const raw = (await (await fetch(`/${piece.dataUrl}`)).json()) as {
+    id: string;
+    duration: number;
+    notes: number[][];
+  };
+  const notes: NoteEvent[] = raw.notes.map((r) => ({
+    start: r[0],
+    end: r[1],
+    origPitch: r[2],
+    velocity: r[3],
+    modePitches: r.slice(4)
+  }));
+  const timeline = { id: raw.id, duration: raw.duration, notes };
+  timelines.set(piece.id, timeline);
+  return timeline;
+}
+
+async function selectPiece(idx: number, autoPlay: boolean, initialModeIdx?: number) {
+  pieceIdx = idx;
+  const piece = currentPiece();
+  if (initialModeIdx !== undefined && initialModeIdx < piece.modes.length) {
+    modeIdx = initialModeIdx;
+  } else if (autoMorph) {
+    modeIdx = getAutoModeAt(piece.id, 0);
+  } else {
+    modeIdx = 0;
+  }
+  lastAltMode = modeIdx === 0 ? 1 : modeIdx;
+
+  engine.stop();
+  syncPlayState();
+  applyState();
+  syncUrl();
+
+  el.seek.max = String(piece.duration);
+  el.seek.value = '0';
+  el.seek.style.setProperty('--played', '0%');
+  el.timeNow.textContent = '0:00';
+  el.timeEnd.textContent = fmt(piece.duration);
+
+  el.loading.hidden = false;
+  try {
+    const [timeline] = await Promise.all([fetchTimeline(piece), engine.load(piece)]);
+    stage.setPiece(timeline, piece.tonicPc, modeIdx, currentMode());
+    engine.setMode(modeIdx);
+  } finally {
+    el.loading.hidden = true;
+  }
+
+  if (autoPlay) {
+    engine.play(0);
+    syncPlayState();
+  }
+}
+
+async function togglePlay() {
+  if (!pieces.length) return;
+  if (engine.isPlaying()) {
+    engine.pause();
+    syncPlayState();
+    return;
+  }
+  if (!engine.isLoaded(currentPiece().id)) {
+    el.loading.hidden = false;
+    await engine.load(currentPiece());
+    el.loading.hidden = true;
+  }
+  if (autoMorph) {
+    const target = getAutoModeAt(currentPiece().id, engine.getTime());
+    if (target !== modeIdx) applyModeChange(target);
+  }
+  engine.setMode(modeIdx);
+  engine.play();
+  syncPlayState();
+}
+
+engine.onEnded(() => {
+  if (!pieces.length) return;
+  if (playMode === 'single') {
+    if (autoMorph) {
+      const startMode = getAutoModeAt(currentPiece().id, 0);
+      if (startMode !== modeIdx) applyModeChange(startMode);
+    }
+    engine.play(0);
+    syncPlayState();
+  } else {
+    const next = pickNextIndex(1);
+    void selectPiece(next, true, autoMorph ? undefined : modeIdx);
+  }
+});
+
+el.autoMorphBtn.addEventListener('click', () => setAutoMorph(!autoMorph));
+
+el.shareBtn.addEventListener('click', () => {
+  if (!pieces.length) return;
+  const piece = currentPiece();
+  const mode = currentMode();
+  const { url, qrUrl } = buildShareUrls(piece.id, mode.id, autoMorph);
+  void shareDialog.open({
+    scope: 'result',
+    brand: '调式琴房',
+    piece,
+    modeIndex: modeIdx,
+    mode,
+    autoMorph,
+    timeline: timelines.get(piece.id) ?? null,
+    timeSec: engine.getTime(),
+    url,
+    qrUrl
+  });
+});
+
+el.mascotStage.addEventListener('click', () => {
+  if (!pieces.length) return;
+  el.mascotStage.classList.add('is-squish');
+  window.setTimeout(() => el.mascotStage.classList.remove('is-squish'), 180);
+  const semis = scaleSemitones(currentPiece(), currentMode());
+  const base = 60 + currentPiece().tonicPc;
+  [0, semis[2], semis[4], 12].forEach((s, i) => {
+    engine.previewNote(base + s, 0.9, 0.14, i * 0.035);
+    stage.flashKey(base + s, 320);
+  });
+});
+
+el.playModeBtn.addEventListener('click', () => {
+  const order: PlayMode[] = ['list', 'single', 'shuffle'];
+  playMode = order[(order.indexOf(playMode) + 1) % order.length];
+  renderPlayMode();
+});
+
+el.prevBtn.addEventListener('click', () => stepPiece(-1));
+el.nextBtn.addEventListener('click', () => stepPiece(1));
+el.playBtn.addEventListener('click', () => void togglePlay());
+
+el.mobileListBtn.addEventListener('click', () => setDrawerOpen(!drawerOpen));
+el.closeDrawerBtn.addEventListener('click', () => setDrawerOpen(false));
+el.drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
+
+el.seek.addEventListener('input', () => {
+  seeking = true;
+  const v = Number(el.seek.value);
+  el.timeNow.textContent = fmt(v);
+  el.seek.style.setProperty('--played', `${(v / currentPiece().duration) * 100}%`);
+});
+el.seek.addEventListener('change', () => {
+  const v = Number(el.seek.value);
+  if (autoMorph) {
+    const target = getAutoModeAt(currentPiece().id, v);
+    if (target !== modeIdx) applyModeChange(target);
+  }
+  engine.seek(v);
+  seeking = false;
+});
+
+el.scalePlayBtn.addEventListener('click', () => {
+  if (!pieces.length) return;
+  const piece = currentPiece();
+  const semis = scaleSemitones(piece, currentMode());
+  const tonicMidi = 60 + piece.tonicPc;
+  const cells = Array.from(el.scaleDegrees.children) as HTMLElement[];
+  engine.previewScale(tonicMidi, semis, (step) => {
+    cells.forEach((c) => c.classList.remove('is-active'));
+    if (step >= 0 && step < cells.length) {
+      cells[step].classList.add('is-active');
+      stage.flashKey(tonicMidi + semis[step], 220);
+    } else if (step === cells.length) {
+      stage.flashKey(tonicMidi + 12, 380);
+    }
+  });
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.target instanceof HTMLInputElement) return;
+  if (e.key === 'Escape' && drawerOpen) {
+    setDrawerOpen(false);
+    return;
+  }
+  if (e.code === 'Space') {
+    e.preventDefault();
+    void togglePlay();
+  } else if (e.key === '1' || e.key === '2' || e.key === '3') {
+    const i = Number(e.key) - 1;
+    if (pieces.length && i < currentPiece().modes.length) {
+      if (autoMorph) setAutoMorph(false);
+      selectMode(i);
+    }
+  } else if (e.key.toLowerCase() === 'a') {
+    setAutoMorph(!autoMorph);
+  } else if (e.key.toLowerCase() === 'c') {
+    if (autoMorph) setAutoMorph(false);
+    selectMode(modeIdx === 0 ? lastAltMode : 0);
+  } else if (e.key === '[') {
+    stepPiece(-1);
+  } else if (e.key === ']') {
+    stepPiece(1);
+  }
+});
+
+function loop() {
+  const t = engine.getTime();
+  const playing = engine.isPlaying();
+
+  // Live phrase-boundary automatic mode morphing
+  if (autoMorph && playing && pieces.length) {
+    const targetMode = getAutoModeAt(currentPiece().id, t);
+    if (targetMode !== modeIdx) {
+      applyModeChange(targetMode);
+    }
+  }
+
+  stage.render(t, playing);
+  if (pieces.length && !seeking) {
+    el.seek.value = t.toFixed(2);
+    el.timeNow.textContent = fmt(t);
+    el.seek.style.setProperty('--played', `${(t / currentPiece().duration) * 100}%`);
+  }
+  requestAnimationFrame(loop);
+}
+
+async function start() {
+  const verEl = document.getElementById('appVersion');
+  if (verEl) verEl.textContent = `v${__APP_VERSION__}`;
+
+  renderPlayMode();
+  pieces = (await (await fetch('/data/catalog.json')).json()) as Piece[];
+
+  // Restore deep-linked piece, mode, and auto-morph state from URL (default autoMorph = true!)
+  const params = new URLSearchParams(window.location.search);
+  const reqPiece = params.get('piece');
+  const reqMode = params.get('mode');
+  const reqAutoParam = params.get('auto');
+
+  let startPieceIdx = 0;
+  if (reqPiece) {
+    const found = pieces.findIndex((p) => p.id === reqPiece);
+    if (found >= 0) startPieceIdx = found;
+  }
+  let startModeIdx: number | undefined = undefined;
+  if (reqMode) {
+    const foundMode = pieces[startPieceIdx].modes.findIndex((m) => m.id === reqMode);
+    if (foundMode >= 0) startModeIdx = foundMode;
+  }
+
+  // Default autoMorph to ON unless explicitly disabled via auto=0 or a non-default manual mode link without auto=1
+  if (reqAutoParam === '0') {
+    autoMorph = false;
+  } else if (reqAutoParam === '1') {
+    autoMorph = true;
+  } else if (startModeIdx !== undefined && startModeIdx !== 0) {
+    autoMorph = false;
+  } else {
+    autoMorph = true;
+  }
+  document.body.dataset.auto = String(autoMorph);
+  el.autoMorphBtn.setAttribute('aria-pressed', String(autoMorph));
+
+  await selectPiece(startPieceIdx, false, startModeIdx);
+  requestAnimationFrame(loop);
+}
+
+void start();

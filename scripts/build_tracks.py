@@ -1,0 +1,1293 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["mido==1.3.3", "numpy>=1.26,<3"]
+# ///
+"""Build expressive concert-piano audio tracks and synchronized mode data for Piano Modes."""
+from bisect import bisect_right
+from collections import defaultdict, deque
+import json
+import math
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+import mido
+
+ROOT = Path(__file__).resolve().parent.parent
+PF_SCORES = Path("/Users/sym/code/piano-fireworks/music/scores")
+LOCAL_MIDI = ROOT / "scripts" / "midi"
+AUDIO_DIR = ROOT / "public" / "audio"
+DATA_DIR = ROOT / "public" / "data"
+SWIFT_SRC = ROOT / "scripts" / "piano_render.swift"
+SALAMANDER_SF2 = Path.home() / "Library" / "Audio" / "Sounds" / "Banks" / "SalamanderGrandPiano.sf2"
+
+AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def read_midi_notes(path: Path):
+    midi = mido.MidiFile(path)
+    active = defaultdict(deque)
+    tick = 0
+    result = []
+    for event in mido.merge_tracks(midi.tracks):
+        tick += event.time
+        if event.type not in ("note_on", "note_off"):
+            continue
+        key = (event.channel, event.note)
+        beat = tick / midi.ticks_per_beat
+        if event.type == "note_on" and event.velocity > 0:
+            active[key].append((beat, event.velocity))
+        elif active[key]:
+            onset, velocity = active[key].popleft()
+            result.append((onset, beat, event.note, velocity, event.channel))
+    return sorted(result), midi
+
+
+def arrange_voices(notes):
+    """Deduplicate unison onsets and prevent same-pitch overlap."""
+    unique = {}
+    for n in notes:
+        key = (round(n["start"], 5), n["pitch"])
+        if key in unique:
+            old = unique[key]
+            old["velocity"] = max(n["velocity"], old["velocity"])
+            old["end"] = max(n["end"], old["end"])
+        else:
+            unique[key] = dict(n)
+    ordered = sorted(unique.values(), key=lambda n: (n["start"], n["pitch"]))
+    previous = {}
+    for n in ordered:
+        if n["pitch"] in previous:
+            prior = previous[n["pitch"]]
+            prior["end"] = min(prior["end"], max(prior["start"] + 0.03, n["start"] - 0.008))
+        previous[n["pitch"]] = n
+    return ordered
+
+
+def integrate_tempo(beat: float, bpm_fn, offset_sec: float = 0.25) -> float:
+    if beat <= 0:
+        return offset_sec
+    steps = max(24, int(beat * 8))
+    h = beat / steps
+    acc = 0.0
+    for i in range(steps):
+        b = (i + 0.5) * h
+        acc += h * 60.0 / bpm_fn(b)
+    return offset_sec + acc
+
+
+def make_pedal_changes(change_times: list[float], end_time: float):
+    """Generate clean pianist syncopated sustain pedal events (lift briefly right on each harmony change)."""
+    pedals = []
+    for idx, t in enumerate(sorted(set(round(x, 4) for x in change_times))):
+        if idx > 0:
+            pedals.append({"time": max(0.0, round(t - 0.035, 4)), "value": 0})
+        pedals.append({"time": round(t + 0.03, 4), "value": 112})
+    pedals.append({"time": round(end_time, 4), "value": 0})
+    return pedals
+
+
+# ---------------------------------------------------------------------------
+# 1. Happy Birthday (C Major) — Expressive 2-Verse Romantic Waltz Arrangement
+# ---------------------------------------------------------------------------
+def build_birthday_base():
+    """Lyrical solo piano ballad of Happy Birthday (2 verses: tender waltz -> singing octave climax)."""
+    # 3/4 time; beat 0 is pickup beat 3 of bar 0.
+    # Melody notes per verse: (beat_offset, dur, pitch, lyric_accent)
+    verse_melody = [
+        # Phrase 1: G G | A G C5 | B
+        (0.00, 0.72, 67, 0), (0.72, 0.28, 67, -3),
+        (1.00, 1.00, 69, 4), (2.00, 1.00, 67, 0), (3.00, 1.00, 72, 5),
+        (4.00, 2.00, 71, 2),
+        # Phrase 2: G G | A G D5 | C5
+        (6.00, 0.72, 67, 0), (6.72, 0.28, 67, -3),
+        (7.00, 1.00, 69, 4), (8.00, 1.00, 67, 0), (9.00, 1.00, 74, 6),
+        (10.00, 2.00, 72, 2),
+        # Phrase 3: G G | G5 E5 C5 | B A (gentle expressive hold)
+        (12.00, 0.72, 67, 2), (12.72, 0.28, 67, 0),
+        (13.00, 1.00, 79, 9), (14.00, 1.00, 76, 5), (15.00, 1.00, 72, 2),
+        (16.00, 1.00, 71, 3), (17.00, 1.35, 69, 0),
+        # Phrase 4: F5 F5 | E5 C5 D5 | C5
+        (18.45, 0.68, 77, 5), (19.13, 0.32, 77, 1),
+        (19.45, 1.00, 76, 6), (20.45, 1.00, 72, 2), (21.45, 1.00, 74, 4),
+        (22.45, 2.80, 72, 3),
+    ]
+
+    # Flowing waltz arpeggios per harmony span: (beat_start, arpeggio_pitches_list, step_beats)
+    # All pitches 100% diatonic in C Major so parallel minor/harmonic-minor transform cleanly!
+    verse1_lh = [
+        (1.00, [48, 55, 60, 64, 60, 55], 0.5),       # C (beats 1..4)
+        (4.00, [43, 50, 55, 59, 62, 55], 0.5),       # G (beats 4..7)
+        (7.00, [43, 50, 55, 59, 65, 59], 0.5),       # G7 (beats 7..10)
+        (10.00, [48, 55, 60, 64, 60, 55], 0.5),      # C (beats 10..13)
+        (13.00, [48, 55, 60, 64, 67, 64], 0.5),      # C (beats 13..16)
+        (16.00, [47, 55, 62], 0.33),                 # G/B (beat 16)
+        (17.00, [41, 48, 53, 57, 60], 0.32),         # F (beat 17..18.4)
+        (19.45, [43, 48, 55, 64], 0.5),              # C/G (beats 19.45..21.45)
+        (21.45, [43, 50, 59], 0.33),                 # G (beat 21.45)
+        (22.45, [48, 55, 60, 64, 67], 0.45),         # C resolve
+    ]
+
+    verse2_lh = [
+        (1.00, [36, 48, 55, 60, 64, 55], 0.5),       # deep C
+        (4.00, [43, 50, 59, 62, 67, 62], 0.5),       # wide G
+        (7.00, [43, 50, 55, 59, 65, 62], 0.5),       # wide G7
+        (10.00, [36, 48, 55, 64, 60, 55], 0.5),      # deep C
+        (13.00, [36, 48, 55, 60, 64, 67], 0.5),      # soaring C
+        (16.00, [47, 55, 62], 0.33),                 # G/B
+        (17.00, [41, 48, 53, 57, 60], 0.32),         # rich F
+        (19.45, [43, 48, 55, 60], 0.5),              # C/G
+        (21.45, [43, 50, 59, 65], 0.25),             # G7
+        (22.45, [36, 48, 55, 60, 64, 67, 72], 0.16), # warm rolled C finale
+    ]
+
+    v2_offset = 26.0
+    total_beats = v2_offset + 25.5
+
+    def bpm_fn(b):
+        # Natural lively Happy Birthday waltz tempo (~118 BPM -> singing 112 BPM, gentle fermata breath)
+        base = 118.0 if b < v2_offset else 112.0
+        rb = b if b < v2_offset else b - v2_offset
+        if 16.0 <= rb <= 18.6:
+            base -= 16.0 * math.sin((rb - 16.0) / 2.6 * math.pi)
+        if 22.4 <= b <= 25.8:
+            base -= 18.0 * math.sin((b - 22.4) / 3.4 * math.pi)
+        if b > v2_offset + 19.5:
+            prog = min(1.0, (b - (v2_offset + 19.5)) / 5.5)
+            base -= 30.0 * (prog ** 1.5)
+        return max(58.0, base + 3.5 * math.sin(rb * math.pi / 6.0))
+
+    raw_notes = []
+    pedal_beats = []
+
+    for v_idx, (v_off, lh_data) in enumerate([(0.0, verse1_lh), (v2_offset, verse2_lh)]):
+        # Melody
+        for b_off, dur, pitch, acc in verse_melody:
+            b = v_off + b_off
+            t0 = integrate_tempo(b, bpm_fn)
+            t1 = integrate_tempo(b + dur * 0.98, bpm_fn)
+            if v_idx == 0:
+                vel = int(max(52, min(84, round(70 + acc + 4 * math.sin(b_off * math.pi / 12.0)))))
+                raw_notes.append(dict(start=t0, end=t1, pitch=pitch, velocity=vel))
+            else:
+                # Verse 2: singing upper octave + warm supporting lower melody
+                vel_hi = int(max(60, min(92, round(78 + acc + 4 * math.sin(b_off * math.pi / 12.0)))))
+                vel_lo = max(46, vel_hi - 14)
+                raw_notes.append(dict(start=t0 + 0.008, end=t1, pitch=pitch + 12, velocity=vel_hi))
+                raw_notes.append(dict(start=t0, end=t1, pitch=pitch, velocity=vel_lo))
+                # Soft inner harmony on strong climax notes
+                if b_off in (13.0, 19.45):
+                    raw_notes.append(dict(start=t0 + 0.004, end=t1, pitch=72, velocity=vel_lo - 4))
+                elif b_off == 22.45:
+                    raw_notes.append(dict(start=t0 + 0.015, end=integrate_tempo(b + 3.4, bpm_fn), pitch=76, velocity=62))
+                    raw_notes.append(dict(start=t0 + 0.025, end=integrate_tempo(b + 3.4, bpm_fn), pitch=84, velocity=74))
+
+        # Left-hand flowing waltz arpeggios
+        for b_start, pitches, step in lh_data:
+            pedal_beats.append(v_off + b_start)
+            for i, p in enumerate(pitches):
+                b = v_off + b_start + i * step
+                t0 = integrate_tempo(b, bpm_fn)
+                hold = 3.2 if (v_idx == 1 and b_start >= 22.0) else max(step * 1.45, 0.85)
+                t1 = integrate_tempo(b + hold, bpm_fn)
+                # Bass note slightly warmer, upper ripple notes velvety soft
+                base_v = (56 if v_idx == 0 else 62) if i == 0 else (45 if v_idx == 0 else 50)
+                vel = int(max(34, min(72, round(base_v - i * 1.2))))
+                raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=vel))
+
+    end_sec = integrate_tempo(total_beats, bpm_fn) + 2.2
+    pedals = make_pedal_changes([integrate_tempo(b, bpm_fn) for b in pedal_beats], end_sec - 0.6)
+    return raw_notes, pedals, round(end_sec, 3)
+
+
+# ---------------------------------------------------------------------------
+# 2. Twinkle Twinkle Little Star (C Major) — Mozart-Inspired 2-Part Solo
+# ---------------------------------------------------------------------------
+def build_twinkle_base():
+    """Two-section solo piano Twinkle: (1) Tender music-box theme, (2) Flowing arpeggio variation."""
+    # 12 bars of 4/4 (48 beats per section): A (bars 0-3), B (bars 4-7), A (bars 8-11)
+    melody = [
+        # A
+        (0, 1, 60), (1, 1, 60), (2, 1, 67), (3, 1, 67),
+        (4, 1, 69), (5, 1, 69), (6, 2, 67),
+        (8, 1, 65), (9, 1, 65), (10, 1, 64), (11, 1, 64),
+        (12, 1, 62), (13, 1, 62), (14, 2, 60),
+        # B
+        (16, 1, 67), (17, 1, 67), (18, 1, 65), (19, 1, 65),
+        (20, 1, 64), (21, 1, 64), (22, 2, 62),
+        (24, 1, 67), (25, 1, 67), (26, 1, 65), (27, 1, 65),
+        (28, 1, 64), (29, 1, 64), (30, 2, 62),
+        # A'
+        (32, 1, 60), (33, 1, 60), (34, 1, 67), (35, 1, 67),
+        (36, 1, 69), (37, 1, 69), (38, 2, 67),
+        (40, 1, 65), (41, 1, 65), (42, 1, 64), (43, 1, 64),
+        (44, 1, 62), (45, 1, 62), (46, 2.5, 60),
+    ]
+
+    # Harmonic progression per 2 beats (all 100% diatonic in C Major): (beat, bass, chord_tones)
+    harmony = [
+        (0, 48, [55, 60, 64]), (2, 48, [55, 60, 64]),
+        (4, 41, [48, 53, 57]), (6, 48, [55, 60, 64]),
+        (8, 41, [48, 53, 57]), (10, 48, [55, 60, 64]),
+        (12, 43, [50, 55, 59]), (14, 48, [55, 60, 64]),
+
+        (16, 48, [55, 60, 64]), (18, 41, [48, 53, 57]),
+        (20, 48, [55, 60, 64]), (22, 43, [50, 55, 59]),
+        (24, 48, [55, 60, 64]), (26, 41, [48, 53, 57]),
+        (28, 48, [55, 60, 64]), (30, 43, [50, 55, 59]),
+
+        (32, 48, [55, 60, 64]), (34, 48, [55, 60, 64]),
+        (36, 41, [48, 53, 57]), (38, 48, [55, 60, 64]),
+        (40, 41, [48, 53, 57]), (42, 48, [55, 60, 64]),
+        (44, 43, [50, 55, 59]), (46, 48, [55, 60, 64]),
+    ]
+
+    # Compact 2-section form: full 48-beat theme + 16-beat shimmering high variation of A (total 64 beats)
+    var_off = 49.0
+    total_beats = var_off + 17.5
+
+    def bpm_fn(b):
+        base = 114.0 if b < var_off else 110.0
+        if 45.5 <= b <= 49.0:
+            base -= 15.0 * math.sin((b - 45.5) / 3.5 * math.pi)
+        if b > var_off + 12.0:
+            prog = min(1.0, (b - (var_off + 12.0)) / 4.5)
+            base -= 28.0 * (prog ** 1.6)
+        return max(60.0, base + 3.0 * math.sin(b * math.pi / 8.0))
+
+    raw_notes = []
+    pedal_beats = []
+
+    # Section 1: Tender lyrical theme with graceful broken-chord Alberti accompaniment
+    for b, dur, p in melody:
+        t0 = integrate_tempo(b, bpm_fn)
+        t1 = integrate_tempo(b + dur * 0.96, bpm_fn)
+        phrase_swell = 6.0 * math.sin((b % 16) / 16.0 * math.pi)
+        accent = 4 if (b % 4 == 0) else (2 if b % 2 == 0 else 0)
+        vel = int(max(54, min(86, round(68 + phrase_swell + accent))))
+        raw_notes.append(dict(start=t0, end=t1, pitch=p + 12, velocity=vel))
+
+    for b, bass, tones in harmony:
+        pedal_beats.append(b)
+        pattern = [bass, tones[0], tones[1], tones[0]] if b < 46 else [bass, tones[0], tones[1], tones[2]]
+        for idx, p in enumerate(pattern):
+            nb = b + idx * 0.5
+            t0 = integrate_tempo(nb, bpm_fn)
+            t1 = integrate_tempo(nb + (2.0 if b == 46 else 0.75), bpm_fn)
+            vel = 52 if idx == 0 else 42
+            raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=vel))
+
+    # Section 2 (Variation): Crystalline high music-box octaves + flowing 16th-note arpeggio left hand
+    for b, dur, p in melody[:14]:
+        nb = var_off + b
+        t0 = integrate_tempo(nb, bpm_fn)
+        t1 = integrate_tempo(nb + (3.2 if b == 14 else dur * 0.98), bpm_fn)
+        vel = int(max(58, min(90, round(74 + 5 * math.sin(b / 16.0 * math.pi)))))
+        raw_notes.append(dict(start=t0 + 0.008, end=t1, pitch=p + 24, velocity=vel))
+        raw_notes.append(dict(start=t0, end=t1, pitch=p + 12, velocity=vel - 14))
+
+    for b, bass, tones in harmony[:8]:
+        nb0 = var_off + b
+        pedal_beats.append(nb0)
+        if b < 14:
+            # Flowing 8-note ripple across 2 beats
+            arp = [bass, tones[0], tones[1], tones[2], tones[1], tones[0], tones[2], tones[1]]
+            for idx, p in enumerate(arp):
+                nb = nb0 + idx * 0.25
+                t0 = integrate_tempo(nb, bpm_fn)
+                t1 = integrate_tempo(nb + 0.55, bpm_fn)
+                vel = 55 if idx == 0 else 44 + (3 if idx == 3 else 0)
+                raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=vel))
+        else:
+            # Final rolled C tonic chord
+            for idx, p in enumerate([36, 48, 55, 60, 64, 67, 72]):
+                t0 = integrate_tempo(nb0, bpm_fn) + idx * 0.032
+                t1 = integrate_tempo(nb0 + 3.5, bpm_fn)
+                raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=56 - idx * 2))
+
+    end_sec = integrate_tempo(total_beats, bpm_fn) + 2.0
+    pedals = make_pedal_changes([integrate_tempo(b, bpm_fn) for b in pedal_beats], end_sec - 0.5)
+    return raw_notes, pedals, round(end_sec, 3)
+
+
+# ---------------------------------------------------------------------------
+# 3. Ode to Joy (D Major) — Stately Beethoven Concert Piano Transcription
+# ---------------------------------------------------------------------------
+def build_ode_base():
+    """Expressive solo piano rendition of Beethoven's Ode to Joy in D Major (100% diatonic)."""
+    # 16 bars of 4/4 (64 beats): Phrase A (0-16), A' (16-32), B (32-48), A' Grand (48-64)
+    # Pitches in D Major: D5=74, E5=76, F#5=78, G5=79, A5=81, A4=69
+    melody = [
+        # Bar 1-4 (Phrase A)
+        (0, 1, 78), (1, 1, 78), (2, 1, 79), (3, 1, 81),
+        (4, 1, 81), (5, 1, 79), (6, 1, 78), (7, 1, 76),
+        (8, 1, 74), (9, 1, 74), (10, 1, 76), (11, 1, 78),
+        (12, 1.5, 78), (13.5, 0.5, 76), (14, 2, 76),
+        # Bar 5-8 (Phrase A')
+        (16, 1, 78), (17, 1, 78), (18, 1, 79), (19, 1, 81),
+        (20, 1, 81), (21, 1, 79), (22, 1, 78), (23, 1, 76),
+        (24, 1, 74), (25, 1, 74), (26, 1, 76), (27, 1, 78),
+        (28, 1.5, 76), (29.5, 0.5, 74), (30, 2, 74),
+        # Bar 9-12 (Phrase B)
+        (32, 1, 76), (33, 1, 76), (34, 1, 78), (35, 1, 74),
+        (36, 1, 76), (37, 0.5, 78), (37.5, 0.5, 79), (38, 1, 78), (39, 1, 74),
+        (40, 1, 76), (41, 0.5, 78), (41.5, 0.5, 79), (42, 1, 78), (43, 1, 76),
+        (44, 1, 74), (45, 1, 76), (46, 2, 69),
+        # Bar 13-16 (Grand Finale A')
+        (48, 1, 78), (49, 1, 78), (50, 1, 79), (51, 1, 81),
+        (52, 1, 81), (53, 1, 79), (54, 1, 78), (55, 1, 76),
+        (56, 1, 74), (57, 1, 74), (58, 1, 76), (59, 1, 78),
+        (60, 1.5, 76), (61.5, 0.5, 74), (62, 3.0, 74),
+    ]
+
+    # Rich hymn harmonies (100% diatonic in D Major: D, A, Bm, G, F#m, Em): (beat, bass, inner_tones)
+    chords = [
+        # A
+        (0, 50, [57, 62, 66]), (4, 45, [52, 57, 61]),
+        (8, 50, [57, 62, 66]), (12, 45, [52, 57, 61]),
+        # A'
+        (16, 50, [57, 62, 66]), (20, 45, [52, 57, 61]),
+        (24, 47, [54, 59, 62]), (26, 43, [50, 55, 59]),
+        (28, 45, [52, 57, 61]), (30, 50, [57, 62, 66]),
+        # B
+        (32, 45, [52, 57, 61]), (34, 50, [57, 62, 66]),
+        (36, 45, [52, 57, 61]), (38, 50, [57, 62, 66]),
+        (40, 45, [52, 57, 61]), (42, 47, [54, 59, 62]),
+        (44, 43, [50, 55, 59]), (46, 45, [52, 57, 61]),
+        # Grand Finale A'
+        (48, 38, [50, 57, 62, 66]), (52, 45, [52, 57, 61, 64]),
+        (56, 47, [54, 59, 62, 66]), (58, 43, [50, 55, 59, 62]),
+        (60, 45, [52, 57, 61, 64]), (62, 38, [50, 57, 62, 66]),
+    ]
+
+    total_beats = 66.5
+
+    def bpm_fn(b):
+        # Uplifting Beethoven choral Allegro (~116 BPM -> noble 112 BPM finale -> solemn ritardando)
+        base = 116.0 if b < 48 else 112.0
+        if 45.5 <= b <= 48.0:
+            base -= 12.0 * math.sin((b - 45.5) / 2.5 * math.pi)
+        if b > 58.0:
+            prog = min(1.0, (b - 58.0) / 6.5)
+            base -= 30.0 * (prog ** 1.6)
+        return max(60.0, base + 3.0 * math.sin(b * math.pi / 8.0))
+
+    raw_notes = []
+    pedal_beats = []
+
+    for b, dur, p in melody:
+        t0 = integrate_tempo(b, bpm_fn)
+        t1 = integrate_tempo(b + dur * 0.96, bpm_fn)
+        grand = b >= 48
+        phrase_swell = 6.0 * math.sin((b % 16) / 16.0 * math.pi)
+        vel = int(max(58, min(96, round((82 if grand else 70) + phrase_swell + (4 if b % 4 == 0 else 0)))))
+        raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=vel))
+        if grand:
+            # Noble choral doubling in lower octave (and soaring top octave on beats 48..62)
+            raw_notes.append(dict(start=t0 - 0.008, end=t1, pitch=p - 12, velocity=vel - 12))
+
+    for i, (b, bass, tones) in enumerate(chords):
+        pedal_beats.append(b)
+        next_b = chords[i + 1][0] if i + 1 < len(chords) else 65.5
+        span = next_b - b
+        grand = b >= 48
+
+        if b == 62:
+            # Deep majestic rolled tonic chord
+            for k, p in enumerate([38, 45, 50, 57, 62, 66]):
+                t0 = integrate_tempo(b, bpm_fn) + k * 0.025
+                t1 = integrate_tempo(66.0, bpm_fn)
+                raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=72 - k * 3))
+            continue
+
+        # Flowing left-hand broken chord accompaniment (quarter/eighth motion)
+        step = 0.5
+        steps = max(2, int(round(span / step)))
+        arp = [bass, *tones, *reversed(tones[:-1])]
+        for s_idx in range(steps):
+            nb = b + s_idx * step
+            p = arp[s_idx % len(arp)]
+            t0 = integrate_tempo(nb, bpm_fn)
+            t1 = integrate_tempo(nb + 0.9, bpm_fn)
+            vel = (64 if grand else 54) if s_idx == 0 else (52 if grand else 44)
+            raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=vel))
+            if grand and s_idx == 0 and bass > 40:
+                raw_notes.append(dict(start=t0, end=integrate_tempo(nb + 1.8, bpm_fn), pitch=bass - 12, velocity=62))
+
+    end_sec = integrate_tempo(total_beats, bpm_fn) + 2.0
+    pedals = make_pedal_changes([integrate_tempo(b, bpm_fn) for b in pedal_beats], end_sec - 0.5)
+    return raw_notes, pedals, round(end_sec, 3)
+
+
+# ---------------------------------------------------------------------------
+# 4. Chopin Nocturne Op. 9 No. 2 (Eb Major) — Real MAESTRO Human Disklavier!
+# ---------------------------------------------------------------------------
+def extract_human_midi(path: Path, cutoff_sec: float, tail_hold_from: float, extra_tail: float = 2.4):
+    """Load a genuine human-performed MIDI directly in real seconds, preserving authentic rubato, touch, and CC64 pedals."""
+    mid = mido.MidiFile(path)
+    t = 0.0
+    active = defaultdict(deque)
+    raw_notes = []
+    raw_pedals = []
+    for msg in mid:
+        t += msg.time
+        if msg.type == "control_change" and msg.control == 64:
+            raw_pedals.append((t, msg.value))
+        elif msg.type == "note_on" and msg.velocity > 0:
+            active[msg.note].append((t, msg.velocity))
+        elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
+            if active[msg.note]:
+                onset, vel = active[msg.note].popleft()
+                raw_notes.append((onset, t, msg.note, vel))
+
+    first_note = min(n[0] for n in raw_notes)
+    zero = first_note - 0.3
+    notes = []
+    for s, e, p, v in sorted(raw_notes):
+        if s > cutoff_sec:
+            continue
+        ts = max(0.0, s - zero)
+        te = min(cutoff_sec + extra_tail - 0.4 - zero, e - zero)
+        if s >= tail_hold_from:
+            te = max(te, cutoff_sec + extra_tail - 0.6 - zero)
+        notes.append(dict(start=round(ts, 5), end=round(max(te, ts + 0.06), 5), pitch=p, velocity=int(max(22, min(112, v)))))
+
+    pedals = []
+    for pt, val in raw_pedals:
+        if zero <= pt <= cutoff_sec + 0.1:
+            pedals.append({"time": round(pt - zero, 4), "value": int(val)})
+    end_sec = round((cutoff_sec - zero) + extra_tail, 3)
+    pedals.append({"time": round(cutoff_sec - zero + 0.15, 4), "value": 108})
+    pedals.append({"time": round(end_sec - 0.4, 4), "value": 0})
+    return notes, pedals, end_sec
+
+
+def build_nocturne_maestro_base():
+    """Live human Yamaha Disklavier concert recording from Google Magenta MAESTRO v3.0.0."""
+    return extract_human_midi(LOCAL_MIDI / "chopin_nocturne_maestro.mid", cutoff_sec=57.62, tail_hold_from=56.2, extra_tail=2.8)
+
+
+def build_traumerei_horowitz_base():
+    """Vladimir Horowitz's legendary human recording of Schumann's Träumerei (ATEPP)."""
+    return extract_human_midi(LOCAL_MIDI / "traumerei_horowitz_atepp.mid", cutoff_sec=79.50, tail_hold_from=77.2, extra_tail=2.8)
+
+
+# ---------------------------------------------------------------------------
+# 5. A Maiden's Prayer (Eb Major) — Real Human MIDI with 328 Sustain Pedals
+# ---------------------------------------------------------------------------
+def build_prayer_base():
+    path = PF_SCORES / "prayer.mid"
+    raw, midi = read_midi_notes(path)
+    first = min(n[0] for n in raw)
+    tempos = {0.0: 83.0}
+    pedal_raw = []
+    tick = 0
+    for msg in mido.merge_tracks(midi.tracks):
+        tick += msg.time
+        beat = tick / midi.ticks_per_beat
+        if msg.type == "set_tempo":
+            tempos[beat] = mido.tempo2bpm(msg.tempo)
+        elif msg.type == "control_change" and msg.control == 64:
+            pedal_raw.append((beat, msg.value))
+
+    segments = []
+    for beat, bpm in sorted(tempos.items()):
+        sec = 0.0 if not segments else segments[-1][1] + (beat - segments[-1][0]) * 60.0 / segments[-1][2]
+        segments.append((beat, sec, bpm))
+    starts = [b for b, _, _ in segments]
+
+    def to_sec(beat):
+        b, sec, bpm = segments[bisect_right(starts, beat) - 1]
+        return sec + (beat - b) * 60.0 / bpm
+
+    zero = to_sec(first)
+    clock = lambda b: 0.25 + to_sec(b) - zero
+
+    cutoff_sec = 86.2
+    notes = []
+    for start, end, pitch, vel, _ in raw:
+        t_start = clock(start)
+        if t_start > cutoff_sec:
+            continue
+        t_end = min(clock(end), 88.9)
+        if t_end <= t_start + 0.04:
+            t_end = t_start + 0.12
+        shaped_vel = int(max(30, min(104, round(vel * 0.92 + (6 if pitch >= 67 else -3)))))
+        notes.append(dict(start=round(t_start, 5), end=round(t_end, 5), pitch=pitch, velocity=shaped_vel))
+
+    for n in notes:
+        if n["start"] >= 85.4:
+            n["end"] = max(n["end"], 88.8)
+
+    pedals = []
+    for b, val in pedal_raw:
+        ts = clock(b)
+        if 0.0 <= ts <= 88.8:
+            pedals.append({"time": round(ts, 4), "value": int(val)})
+    pedals.append({"time": 89.2, "value": 0})
+    return notes, pedals, 90.8
+
+
+# ---------------------------------------------------------------------------
+# 6. Canon in D (D Major) — Expressive Concert Cut with Pedal & Rubato
+# ---------------------------------------------------------------------------
+def build_canon_base():
+    path = PF_SCORES / "piano_canon.mid"
+    raw, _ = read_midi_notes(path)
+    itinerary = [(0.0, 64.0), (144.0, 176.0)]
+    unfolded = []
+    elapsed = 0.0
+    for first, last in itinerary:
+        for start, end, pitch, vel, ch in raw:
+            if first <= start < last:
+                unfolded.append((elapsed + (start - first), elapsed + (min(end, last) - first), pitch, ch))
+        elapsed += last - first
+
+    for pitch in (38, 50, 57, 62, 66, 74):
+        unfolded.append((96.0, 100.5, pitch, 0))
+
+    def bpm_fn(b):
+        bpm = 98.0 + (6.0 * min(1.0, max(0.0, (b - 16.0) / 56.0)))
+        phase = b % 16.0
+        if phase > 14.2:
+            bpm -= 4.0 * math.sin((phase - 14.2) / 1.8 * math.pi)
+        if b > 91.5:
+            prog = min(1.0, (b - 91.5) / 5.5)
+            bpm -= 26.0 * (prog ** 1.7)
+        return bpm
+
+    by_beat = defaultdict(list)
+    for item in unfolded:
+        by_beat[round(item[0], 4)].append(item)
+
+    notes = []
+    for b_key in sorted(by_beat.keys()):
+        chord_notes = sorted(by_beat[b_key], key=lambda x: x[2])
+        top_pitch = chord_notes[-1][2]
+        for idx, (s, e, pitch, _) in enumerate(chord_notes):
+            t_start = integrate_tempo(s, bpm_fn)
+            t_end = integrate_tempo(e, bpm_fn)
+            if len(chord_notes) >= 3:
+                t_start += idx * (0.022 if s >= 96.0 else 0.007)
+            cycle_idx = int(s // 16.0)
+            cycle_base = 56 if cycle_idx == 0 else (64 if cycle_idx < 4 else 72)
+            if s >= 96.0:
+                cycle_base = 62
+            phrase_swell = 6.5 * math.sin((s % 16.0) / 16.0 * math.pi)
+            bar_accent = 3.5 if abs(s % 2.0) < 0.03 else 0.0
+            is_melody = (pitch == top_pitch and pitch >= 66 and s >= 16.0)
+            voice_boost = 13 if is_melody else (-7 if pitch < 55 else -2)
+            vel = int(max(36, min(98, round(cycle_base + phrase_swell + bar_accent + voice_boost))))
+            notes.append(dict(start=round(t_start, 5), end=round(max(t_end, t_start + 0.08), 5), pitch=pitch, velocity=vel))
+
+    duration = round(max(n["end"] for n in notes) + 2.2, 3)
+    # Clean pedal change every 2 beats (every harmony step in Canon's ground bass!)
+    pedal_times = [integrate_tempo(b, bpm_fn) for b in range(0, 98, 2)]
+    pedals = make_pedal_changes(pedal_times, duration - 0.5)
+    return notes, pedals, duration
+
+
+# ---------------------------------------------------------------------------
+# 7. Für Elise (A Minor -> A Major) — Wilhelm Kempff Real Human Performance (ATEPP)
+# ---------------------------------------------------------------------------
+def build_elise_base():
+    """Wilhelm Kempff's live human concert recording of Beethoven's Für Elise (complete A-A-B-A-B-A main theme)."""
+    return extract_human_midi(LOCAL_MIDI / "elise_kempff_atepp.mid", cutoff_sec=65.90, tail_hold_from=64.95, extra_tail=2.5)
+
+
+# ---------------------------------------------------------------------------
+# 8. Frère Jacques / 两只老虎 (D Major -> D Minor = Mahler Sym. 1 Mvt. 3!)
+# ---------------------------------------------------------------------------
+def build_frere_base():
+    """Two-section solo piano round in D Major:
+    (1) Pendulum ostinato bass D-A + singing theme (becomes Mahler's exact D-minor funeral march!)
+    (2) True 2-voice canon round + warm harmonies, ending on a deep resonant cadence.
+    100% diatonic in D Major (with cadential C# on V so Harmonic Minor contrasts with Natural Minor).
+    """
+    # 16 beats = 4 phrases (4/4 time, 8 bars total per round)
+    # D4=62, E4=64, F#4=66, G4=67, A4=69, B4=71, A3=57
+    tune = [
+        (0, 1, 62), (1, 1, 64), (2, 1, 66), (3, 1, 62),
+        (4, 1, 62), (5, 1, 64), (6, 1, 66), (7, 1, 62),
+        (8, 1, 66), (9, 1, 67), (10, 2, 69),
+        (12, 1, 66), (13, 1, 67), (14, 2, 69),
+        (16, 0.5, 69), (16.5, 0.5, 71), (17, 0.5, 69), (17.5, 0.5, 67), (18, 1, 66), (19, 1, 62),
+        (20, 0.5, 69), (20.5, 0.5, 71), (21, 0.5, 69), (21.5, 0.5, 67), (22, 1, 66), (23, 1, 62),
+        (24, 1, 62), (25, 1, 57), (26, 2, 62),
+        (28, 1, 62), (29, 1, 57), (30, 2, 62),
+    ]
+
+    sec2_off = 32.0
+    total_beats = 70.0  # Section 1 (0..32) + Section 2 Canon (32..68) + close
+
+    def bpm_fn(b):
+        base = 114.0 if b < sec2_off else 118.0
+        if b > 63.0:
+            prog = min(1.0, (b - 63.0) / 6.0)
+            base -= 30.0 * (prog ** 1.6)
+        return max(62.0, base + 3.0 * math.sin(b * math.pi / 8.0))
+
+    raw_notes = []
+    pedal_beats = []
+
+    # Section 1: Mahler-like pendulum bass (D2-A2 / D3-A3) + warm solo melody
+    for bar in range(8):
+        b0 = bar * 4.0
+        pedal_beats.append(b0)
+        for beat_i in range(4):
+            nb = b0 + beat_i
+            bass_p = 50 if beat_i % 2 == 0 else 45  # D3 - A2 pendulum!
+            t0 = integrate_tempo(nb, bpm_fn)
+            t1 = integrate_tempo(nb + 0.92, bpm_fn)
+            raw_notes.append(dict(start=t0, end=t1, pitch=bass_p, velocity=56 if beat_i == 0 else 46))
+            # Subtle inner harmony on beats 1 and 3
+            if beat_i == 0:
+                inner = [57, 61] if bar in (6, 7) else [57]  # C# on V in bar 7-8 cadence!
+                if bar == 6 or bar == 7:
+                    # Beat 0 = D, Beat 1 = A(C#), Beat 2 = D
+                    raw_notes.append(dict(start=integrate_tempo(b0 + 1.0, bpm_fn), end=integrate_tempo(b0 + 1.9, bpm_fn), pitch=61, velocity=48))
+                else:
+                    raw_notes.append(dict(start=t0, end=integrate_tempo(nb + 1.8, bpm_fn), pitch=57, velocity=44))
+
+    for b, dur, p in tune:
+        t0 = integrate_tempo(b, bpm_fn)
+        t1 = integrate_tempo(b + dur * 0.94, bpm_fn)
+        vel = int(max(56, min(84, round(70 + 5 * math.sin(b * math.pi / 8.0) + (4 if b % 4 == 0 else 0)))))
+        raw_notes.append(dict(start=t0, end=t1, pitch=p + 12, velocity=vel))
+
+    # Section 2: Two-voice canon! Voice 1 sings high (D5..B5) at beat 32, Voice 2 enters 4 beats later (beat 36) at D4..B4!
+    for bar in range(9):
+        b0 = sec2_off + bar * 4.0
+        pedal_beats.append(b0)
+        if bar < 8:
+            for beat_i in range(4):
+                nb = b0 + beat_i
+                bass_p = 38 if beat_i % 2 == 0 else 45  # Deep D2 - A2
+                t0 = integrate_tempo(nb, bpm_fn)
+                t1 = integrate_tempo(nb + 0.95, bpm_fn)
+                raw_notes.append(dict(start=t0, end=t1, pitch=bass_p, velocity=62 if beat_i == 0 else 50))
+            if bar in (6, 7):
+                raw_notes.append(dict(start=integrate_tempo(b0 + 1.0, bpm_fn), end=integrate_tempo(b0 + 1.9, bpm_fn), pitch=52, velocity=50))
+                raw_notes.append(dict(start=integrate_tempo(b0 + 1.0, bpm_fn), end=integrate_tempo(b0 + 1.9, bpm_fn), pitch=61, velocity=52))
+
+    # Canon Voice 1 (upper octave)
+    for b, dur, p in tune:
+        nb = sec2_off + b
+        t0 = integrate_tempo(nb, bpm_fn)
+        t1 = integrate_tempo(nb + dur * 0.95, bpm_fn)
+        vel = int(max(62, min(90, round(77 + 5 * math.sin(b * math.pi / 8.0)))))
+        raw_notes.append(dict(start=t0, end=t1, pitch=p + 12, velocity=vel))
+
+    # Canon Voice 2 (enters 4 beats later, warm middle register)
+    for b, dur, p in tune:
+        nb = sec2_off + 4.0 + b
+        if nb >= 64.0:
+            break
+        t0 = integrate_tempo(nb, bpm_fn)
+        t1 = integrate_tempo(nb + dur * 0.92, bpm_fn)
+        vel = int(max(50, min(72, round(60 + 4 * math.sin(b * math.pi / 8.0)))))
+        raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=vel))
+
+    # Final resonant rolled tonic D chord at beat 64.0
+    pedal_beats.append(64.0)
+    for idx, p in enumerate([38, 45, 50, 57, 62, 66, 74]):
+        t0 = integrate_tempo(64.0, bpm_fn) + idx * 0.028
+        t1 = integrate_tempo(69.0, bpm_fn)
+        raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=66 - idx * 2))
+
+    end_sec = integrate_tempo(total_beats, bpm_fn) + 1.6
+    pedals = make_pedal_changes([integrate_tempo(b, bpm_fn) for b in pedal_beats], end_sec - 0.5)
+    return raw_notes, pedals, round(end_sec, 3)
+
+
+# ---------------------------------------------------------------------------
+# 9. Jingle Bells / 铃儿响叮当 (C Major) — Sparkling 2-Chorus Piano Solo
+# ---------------------------------------------------------------------------
+def build_jingle_base():
+    """Expressive 2-chorus solo piano arrangement of Jingle Bells in C Major (100% diatonic)."""
+    # 16 bars of 4/4 (64 beats per chorus); E5=76, G5=79, C5=72, D5=74, F5=77
+    chorus = [
+        # Bars 1-4
+        (0, 1, 76), (1, 1, 76), (2, 2, 76),
+        (4, 1, 76), (5, 1, 76), (6, 2, 76),
+        (8, 1, 76), (9, 1, 79), (10, 1.5, 72), (11.5, 0.5, 74),
+        (12, 3.5, 76),
+        # Bars 5-8
+        (16, 1, 77), (17, 1, 77), (18, 1.5, 77), (19.5, 0.5, 77),
+        (20, 1, 77), (21, 1, 76), (22, 1, 76), (23, 0.5, 76), (23.5, 0.5, 76),
+        (24, 1, 76), (25, 1, 74), (26, 1, 74), (27, 1, 76),
+        (28, 2, 74), (30, 2, 79),
+        # Bars 9-12
+        (32, 1, 76), (33, 1, 76), (34, 2, 76),
+        (36, 1, 76), (37, 1, 76), (38, 2, 76),
+        (40, 1, 76), (41, 1, 79), (42, 1.5, 72), (43.5, 0.5, 74),
+        (44, 3.5, 76),
+        # Bars 13-16
+        (48, 1, 77), (49, 1, 77), (50, 1.5, 77), (51.5, 0.5, 77),
+        (52, 1, 77), (53, 1, 76), (54, 1, 76), (55, 0.5, 76), (55.5, 0.5, 76),
+        (56, 1, 79), (57, 1, 79), (58, 1, 77), (59, 1, 74),
+        (60, 3.6, 72),
+    ]
+
+    # Diatonic C-Major harmony per 4 beats: (beat, bass, chord_tones)
+    chords = [
+        (0, 48, [55, 60, 64]), (4, 48, [55, 60, 64]),
+        (8, 48, [55, 60, 64]), (12, 45, [52, 57, 60]),  # Am7 warmth on hold!
+        (16, 41, [48, 53, 57]), (20, 48, [55, 60, 64]),
+        (24, 50, [53, 57, 60]), (28, 43, [50, 55, 59]),  # Dm7 -> G
+        (32, 48, [55, 60, 64]), (36, 48, [55, 60, 64]),
+        (40, 48, [55, 60, 64]), (44, 48, [55, 60, 64]),
+        (48, 41, [48, 53, 57]), (52, 48, [55, 60, 64]),
+        (56, 43, [50, 55, 59]), (60, 48, [55, 60, 64]),
+    ]
+
+    # Play 1 full lively chorus (64 beats) + expressive grand final half-chorus (32 beats, beats 32..64) = 96 beats (~43s)
+    total_beats = 98.0
+
+    def bpm_fn(b):
+        base = 162.0 if b < 64.0 else 156.0
+        if 60.5 <= b <= 64.0:
+            base -= 16.0 * math.sin((b - 60.5) / 3.5 * math.pi)
+        if b > 88.0:
+            prog = min(1.0, (b - 88.0) / 8.0)
+            base -= 40.0 * (prog ** 1.6)
+        return max(80.0, base + 3.5 * math.sin(b * math.pi / 16.0))
+
+    raw_notes = []
+    pedal_beats = []
+
+    # Full Chorus 1 (beats 0..64) — bouncy light stride/arpeggio
+    for b, dur, p in chorus:
+        t0 = integrate_tempo(b, bpm_fn)
+        t1 = integrate_tempo(b + dur * 0.90, bpm_fn)
+        vel = int(max(60, min(88, round(74 + 5 * math.sin(b * math.pi / 16.0) + (5 if b % 4 == 0 else 0)))))
+        raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=vel))
+
+    for b, bass, tones in chords:
+        pedal_beats.append(b)
+        arp = [bass, tones[0], tones[1], tones[2], tones[1], tones[0], tones[2], tones[1]]
+        for idx, p in enumerate(arp):
+            if b == 60 and idx >= 5:
+                continue
+            nb = b + idx * 0.5
+            t0 = integrate_tempo(nb, bpm_fn)
+            t1 = integrate_tempo(nb + 0.72, bpm_fn)
+            raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=56 if idx == 0 else 44))
+
+    # Grand Reprise (second half of chorus, beats 64..96, singing octaves + full rolling bass)
+    for b, dur, p in chorus:
+        if b < 32:
+            continue
+        nb = 64.0 + (b - 32.0)
+        t0 = integrate_tempo(nb, bpm_fn)
+        t1 = integrate_tempo(nb + (4.0 if b == 60 else dur * 0.92), bpm_fn)
+        vel = int(max(64, min(94, round(82 + 4 * math.sin(nb * math.pi / 16.0)))))
+        raw_notes.append(dict(start=t0 + 0.007, end=t1, pitch=p + 12, velocity=vel))
+        raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=vel - 14))
+
+    for b, bass, tones in chords:
+        if b < 32:
+            continue
+        nb0 = 64.0 + (b - 32.0)
+        pedal_beats.append(nb0)
+        if b == 60:
+            for idx, p in enumerate([36, 48, 55, 60, 64, 67, 72]):
+                t0 = integrate_tempo(nb0, bpm_fn) + idx * 0.025
+                t1 = integrate_tempo(nb0 + 4.2, bpm_fn)
+                raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=70 - idx * 2))
+            continue
+        arp = [bass - 12 if bass >= 48 else bass, bass, tones[0], tones[1], tones[2], tones[1], tones[0], tones[1]]
+        for idx, p in enumerate(arp):
+            nb = nb0 + idx * 0.5
+            t0 = integrate_tempo(nb, bpm_fn)
+            t1 = integrate_tempo(nb + 0.8, bpm_fn)
+            raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=64 if idx == 0 else 48))
+
+    end_sec = integrate_tempo(total_beats, bpm_fn) + 1.8
+    pedals = make_pedal_changes([integrate_tempo(b, bpm_fn) for b in pedal_beats], end_sec - 0.5)
+    return raw_notes, pedals, round(end_sec, 3)
+
+
+# ---------------------------------------------------------------------------
+# 10. Mendelssohn Wedding March / 婚礼进行曲 (C Major) — Official Mutopia Score
+# ---------------------------------------------------------------------------
+def build_wedding_base():
+    """Mendelssohn's Wedding March Op. 61 (C Major) opening trumpet fanfare + complete triumphant main theme."""
+    path = LOCAL_MIDI / "wedding_march_mendelssohn.mid"
+    raw, _ = read_midi_notes(path)
+
+    # Opening fanfare + full main theme ending on the thunderous tonic C chord at beat 102.0!
+    cutoff_beat = 102.5
+
+    def bpm_fn(b):
+        # Mendelssohn's festive march tempo (132 BPM) with ceremonial close
+        base = 132.0
+        if b > 96.0:
+            prog = min(1.0, (b - 96.0) / 6.5)
+            base -= 28.0 * (prog ** 1.5)
+        return max(80.0, base + 2.5 * math.sin(b * math.pi / 16.0))
+
+    by_beat = defaultdict(list)
+    for start, end, pitch, vel, ch in raw:
+        if start <= cutoff_beat:
+            by_beat[round(start, 4)].append((start, end, pitch, ch))
+
+    notes = []
+    pedal_beats = []
+    for b_key in sorted(by_beat.keys()):
+        group = sorted(by_beat[b_key], key=lambda x: x[2])
+        top_p = group[-1][2]
+        if abs(b_key % 2.0) < 0.04 and b_key >= 14.0:
+            pedal_beats.append(b_key)
+        for idx, (s, e, pitch, _) in enumerate(group):
+            t0 = integrate_tempo(s, bpm_fn)
+            end_b = 105.5 if s >= 101.8 else min(e, 105.5)
+            t1 = integrate_tempo(end_b, bpm_fn)
+            if len(group) >= 4:
+                t0 += idx * (0.016 if s >= 101.8 else 0.004)
+            # Ceremonial fanfare & march dynamics
+            is_fanfare = s < 16.0
+            is_top = pitch == top_p
+            downbeat = abs(s % 4.0) < 0.04
+            base_v = 74 if is_fanfare else (80 if is_top else 64)
+            vel = int(max(44, min(98, round(base_v + (6 if downbeat else 0) + 4 * math.sin(s * math.pi / 16.0)))))
+            notes.append(dict(start=round(t0, 5), end=round(max(t1, t0 + 0.07), 5), pitch=pitch, velocity=vel))
+
+    duration = round(max(n["end"] for n in notes) + 2.2, 3)
+    pedals = make_pedal_changes([integrate_tempo(b, bpm_fn) for b in pedal_beats], duration - 0.5)
+    return notes, pedals, duration
+
+
+# ---------------------------------------------------------------------------
+# 11. Super Mario Bros. Ground Theme / 超级马里奥 (C Major) — Ragtime Piano Solo
+# ---------------------------------------------------------------------------
+def build_mario_base():
+    """Swinging solo piano rendition of Koji Kondo's Super Mario Bros. Overworld Theme in C Major."""
+    # 4/4 time (beats): Intro (8 beats) + Theme A x2 (32 beats) + Theme B (32 beats) = 72 beats (~36s)
+    # C5=72, D5=74, E5=76, F5=77, G5=79, A5=81, B5=83, C6=84; G4=67, A4=69, B4=71
+    intro_rh = [
+        (0.0, 0.4, 76), (0.5, 0.4, 76), (1.5, 0.4, 76), (2.5, 0.4, 72), (3.0, 0.8, 76),
+        (4.0, 0.9, 79), (6.0, 0.9, 67),
+    ]
+    intro_lh = [
+        (0.0, 0.4, 62), (0.5, 0.4, 62), (1.5, 0.4, 62), (2.5, 0.4, 62), (3.0, 0.8, 62),
+        (4.0, 0.9, 55), (6.0, 0.9, 43),
+    ]
+
+    # Theme A (16 beats)
+    theme_a_rh = [
+        (0.0, 0.9, 72), (1.5, 0.9, 67), (3.0, 0.9, 64),
+        (4.5, 0.7, 69), (5.5, 0.7, 71), (6.5, 0.45, 70), (7.0, 0.8, 69),
+        (8.0, 0.62, 67), (8.67, 0.62, 76), (9.33, 0.62, 79), (10.0, 0.8, 81), (11.0, 0.45, 77), (11.5, 0.45, 79),
+        (12.5, 0.8, 76), (13.5, 0.45, 72), (14.0, 0.45, 74), (14.5, 0.9, 71),
+    ]
+    theme_a_lh = [
+        # Stride bass + crisp syncopated chords
+        (0.0, 0.7, 48), (1.0, 0.4, 64), (1.5, 0.7, 43), (2.5, 0.4, 60), (3.0, 0.7, 52), (3.5, 0.4, 55),
+        (4.5, 0.7, 41), (5.0, 0.4, 57), (5.5, 0.7, 43), (6.5, 0.45, 58), (7.0, 0.7, 45), (7.5, 0.4, 57),
+        (8.0, 0.62, 48), (8.67, 0.62, 55), (9.33, 0.62, 60), (10.0, 0.8, 41), (11.0, 0.45, 53), (11.5, 0.45, 55),
+        (12.5, 0.8, 48), (13.5, 0.45, 52), (14.0, 0.45, 53), (14.5, 0.9, 43), (15.0, 0.5, 55),
+    ]
+
+    # Theme B (32 beats — iconic playful ragtime section!)
+    def b_motif(off):
+        return [
+            (off + 1.0, 0.45, 79), (off + 1.5, 0.45, 78), (off + 2.0, 0.45, 77), (off + 2.5, 0.85, 75), (off + 3.5, 0.45, 76),
+        ]
+
+    theme_b_rh = [
+        *b_motif(0),
+        (4.5, 0.45, 68), (5.0, 0.45, 69), (5.5, 0.45, 72), (6.5, 0.45, 69), (7.0, 0.45, 72), (7.5, 0.45, 74),
+        *b_motif(8),
+        (12.5, 0.8, 84), (13.5, 0.45, 84), (14.0, 1.2, 84),
+        *b_motif(16),
+        (20.5, 0.45, 68), (21.0, 0.45, 69), (21.5, 0.45, 72), (22.5, 0.45, 69), (23.0, 0.45, 72), (23.5, 0.45, 74),
+        (25.0, 1.1, 75), (26.5, 1.1, 74), (28.0, 1.8, 72),
+    ]
+    theme_b_lh = [
+        # Bar 1-2: C - G - C | F - C - F
+        (0.0, 0.6, 48), (1.5, 0.6, 55), (3.0, 0.6, 60),
+        (4.0, 0.6, 41), (5.5, 0.6, 53), (6.0, 0.6, 57), (7.0, 0.6, 48),
+        # Bar 3-4: C - G - C | G - G - G
+        (8.0, 0.6, 48), (9.5, 0.6, 55), (11.0, 0.6, 60),
+        (12.5, 0.6, 55), (13.5, 0.45, 55), (14.0, 0.9, 55), (15.0, 0.5, 43),
+        # Bar 5-6: C - G - C | F - C - F
+        (16.0, 0.6, 48), (17.5, 0.6, 55), (19.0, 0.6, 60),
+        (20.0, 0.6, 41), (21.5, 0.6, 53), (22.0, 0.6, 57), (23.0, 0.6, 48),
+        # Bar 7-8: Ab/G# - Bb/G - C finale!
+        (25.0, 1.1, 44), (25.0, 1.1, 56), (26.5, 1.1, 46), (26.5, 1.1, 58),
+        (28.0, 2.2, 48), (28.0, 2.2, 55), (28.0, 2.2, 60), (28.0, 2.2, 64),
+    ]
+
+    total_beats = 74.0
+
+    def bpm_fn(b):
+        # Authentic Koji Kondo Overworld bounce (~196 BPM) with playful closing ritardando
+        base = 196.0
+        if b > 65.0:
+            prog = min(1.0, (b - 65.0) / 7.0)
+            base -= 38.0 * (prog ** 1.5)
+        return max(124.0, base + 2.5 * math.sin(b * math.pi / 8.0))
+
+    raw_notes = []
+    pedal_beats = [0.0, 4.0, 8.0, 12.0, 16.0, 20.0, 24.0, 28.0, 32.0, 36.0, 40.0, 44.0, 48.0, 52.0, 56.0, 60.0, 65.0, 66.5, 68.0]
+
+    def emit(seq, off, is_rh):
+        for b, dur, p in seq:
+            nb = off + b
+            t0 = integrate_tempo(nb, bpm_fn)
+            t1 = integrate_tempo(nb + dur, bpm_fn)
+            accent = 6 if (b % 4 == 0 or b % 2 == 1.5) else 0
+            vel = int(max(48, min(94, round((78 if is_rh else 58) + accent))))
+            raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=vel))
+
+    emit(intro_rh, 0.0, True)
+    emit(intro_lh, 0.0, False)
+    emit(theme_a_rh, 8.0, True)
+    emit(theme_a_lh, 8.0, False)
+    emit(theme_a_rh, 24.0, True)
+    emit(theme_a_lh, 24.0, False)
+    emit(theme_b_rh, 40.0, True)
+    emit(theme_b_lh, 40.0, False)
+
+    end_sec = integrate_tempo(total_beats, bpm_fn) + 1.6
+    # Very light jazz/ragtime touch of pedal only on cadence chords so syncopation stays crisp!
+    pedals = [
+        {"time": round(integrate_tempo(65.0, bpm_fn), 4), "value": 90},
+        {"time": round(integrate_tempo(66.4, bpm_fn), 4), "value": 0},
+        {"time": round(integrate_tempo(66.5, bpm_fn), 4), "value": 90},
+        {"time": round(integrate_tempo(67.9, bpm_fn), 4), "value": 0},
+        {"time": round(integrate_tempo(68.0, bpm_fn), 4), "value": 110},
+        {"time": round(end_sec - 0.5, 4), "value": 0},
+    ]
+    return raw_notes, pedals, round(end_sec, 3)
+
+
+def map_pitch(pitch: int, tonic_pc: int, pc_shift: dict[int, int]) -> int:
+    rel = (pitch - tonic_pc) % 12
+    return pitch + pc_shift.get(rel, 0)
+
+
+PIECES_SPEC = [
+    {
+        "id": "birthday",
+        "title": "生日快乐",
+        "direction": "major-to-minor",
+        "tonicPc": 0,  # C
+        "reverb": 24,
+        "builder": build_birthday_base,
+        "modes": [
+            {"id": "major", "name": "C 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+             "scalePitches": ["C", "D", "E", "F", "G", "A", "B"], "changedDegrees": [], "shift": {}},
+            {"id": "natural_minor", "name": "C 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+             "scalePitches": ["C", "D", "E♭", "F", "G", "A♭", "B♭"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+            {"id": "harmonic_minor", "name": "C 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+             "scalePitches": ["C", "D", "E♭", "F", "G", "A♭", "B"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+        ],
+    },
+    {
+        "id": "twinkle",
+        "title": "小星星",
+        "direction": "major-to-minor",
+        "tonicPc": 0,  # C
+        "reverb": 24,
+        "builder": build_twinkle_base,
+        "modes": [
+            {"id": "major", "name": "C 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+             "scalePitches": ["C", "D", "E", "F", "G", "A", "B"], "changedDegrees": [], "shift": {}},
+            {"id": "natural_minor", "name": "C 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+             "scalePitches": ["C", "D", "E♭", "F", "G", "A♭", "B♭"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+            {"id": "harmonic_minor", "name": "C 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+             "scalePitches": ["C", "D", "E♭", "F", "G", "A♭", "B"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+        ],
+    },
+    {
+        "id": "frere",
+        "title": "两只老虎",
+        "direction": "major-to-minor",
+        "tonicPc": 2,  # D (Mahler Symphony No. 1 Mvt. 3 = D minor!)
+        "reverb": 25,
+        "builder": build_frere_base,
+        "modes": [
+            {"id": "major", "name": "D 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+             "scalePitches": ["D", "E", "F#", "G", "A", "B", "C#"], "changedDegrees": [], "shift": {}},
+            {"id": "natural_minor", "name": "D 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+             "scalePitches": ["D", "E", "F", "G", "A", "B♭", "C"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+            {"id": "harmonic_minor", "name": "D 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+             "scalePitches": ["D", "E", "F", "G", "A", "B♭", "C#"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+        ],
+    },
+    {
+        "id": "jingle",
+        "title": "铃儿响叮当",
+        "direction": "major-to-minor",
+        "tonicPc": 0,  # C
+        "reverb": 22,
+        "builder": build_jingle_base,
+        "modes": [
+            {"id": "major", "name": "C 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+             "scalePitches": ["C", "D", "E", "F", "G", "A", "B"], "changedDegrees": [], "shift": {}},
+            {"id": "natural_minor", "name": "C 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+             "scalePitches": ["C", "D", "E♭", "F", "G", "A♭", "B♭"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+            {"id": "harmonic_minor", "name": "C 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+             "scalePitches": ["C", "D", "E♭", "F", "G", "A♭", "B"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+        ],
+    },
+    {
+        "id": "wedding",
+        "title": "婚礼进行曲",
+        "direction": "major-to-minor",
+        "tonicPc": 0,  # C
+        "reverb": 24,
+        "builder": build_wedding_base,
+        "modes": [
+            {"id": "major", "name": "C 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+             "scalePitches": ["C", "D", "E", "F", "G", "A", "B"], "changedDegrees": [], "shift": {}},
+            {"id": "natural_minor", "name": "C 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+             "scalePitches": ["C", "D", "E♭", "F", "G", "A♭", "B♭"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+            {"id": "harmonic_minor", "name": "C 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+             "scalePitches": ["C", "D", "E♭", "F", "G", "A♭", "B"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+        ],
+    },
+    {
+        "id": "mario",
+        "title": "超级马里奥",
+        "direction": "major-to-minor",
+        "tonicPc": 0,  # C
+        "reverb": 16,
+        "builder": build_mario_base,
+        "modes": [
+            {"id": "major", "name": "C 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+             "scalePitches": ["C", "D", "E", "F", "G", "A", "B"], "changedDegrees": [], "shift": {}},
+            {"id": "natural_minor", "name": "C 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+             "scalePitches": ["C", "D", "E♭", "F", "G", "A♭", "B♭"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+            {"id": "harmonic_minor", "name": "C 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+             "scalePitches": ["C", "D", "E♭", "F", "G", "A♭", "B"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+        ],
+    },
+    {
+        "id": "ode",
+        "title": "欢乐颂",
+        "direction": "major-to-minor",
+        "tonicPc": 2,  # D
+        "reverb": 25,
+        "builder": build_ode_base,
+        "modes": [
+            {"id": "major", "name": "D 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+             "scalePitches": ["D", "E", "F#", "G", "A", "B", "C#"], "changedDegrees": [], "shift": {}},
+            {"id": "natural_minor", "name": "D 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+             "scalePitches": ["D", "E", "F", "G", "A", "B♭", "C"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+            {"id": "harmonic_minor", "name": "D 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+             "scalePitches": ["D", "E", "F", "G", "A", "B♭", "C#"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+        ],
+    },
+    {
+        "id": "nocturne",
+        "title": "肖邦夜曲",
+        "direction": "major-to-minor",
+        "tonicPc": 3,  # Eb
+        "reverb": 22,
+        "builder": build_nocturne_maestro_base,
+        "modes": [
+            {"id": "major", "name": "E♭ 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+             "scalePitches": ["E♭", "F", "G", "A♭", "B♭", "C", "D"], "changedDegrees": [], "shift": {}},
+            {"id": "natural_minor", "name": "E♭ 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+             "scalePitches": ["E♭", "F", "G♭", "A♭", "B♭", "C♭", "D♭"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+            {"id": "harmonic_minor", "name": "E♭ 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+             "scalePitches": ["E♭", "F", "G♭", "A♭", "B♭", "C♭", "D"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+        ],
+    },
+    {
+        "id": "traumerei",
+        "title": "梦幻曲",
+        "direction": "major-to-minor",
+        "tonicPc": 5,  # F
+        "reverb": 24,
+        "builder": build_traumerei_horowitz_base,
+        "modes": [
+            {"id": "major", "name": "F 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+             "scalePitches": ["F", "G", "A", "B♭", "C", "D", "E"], "changedDegrees": [], "shift": {}},
+            {"id": "natural_minor", "name": "F 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+             "scalePitches": ["F", "G", "A♭", "B♭", "C", "D♭", "E♭"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+            {"id": "harmonic_minor", "name": "F 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+             "scalePitches": ["F", "G", "A♭", "B♭", "C", "D♭", "E"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+        ],
+    },
+    {
+        "id": "prayer",
+        "title": "少女的祈祷",
+        "direction": "major-to-minor",
+        "tonicPc": 3,  # Eb
+        "reverb": 20,
+        "builder": build_prayer_base,
+        "modes": [
+            {"id": "major", "name": "E♭ 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+             "scalePitches": ["E♭", "F", "G", "A♭", "B♭", "C", "D"], "changedDegrees": [], "shift": {}},
+            {"id": "natural_minor", "name": "E♭ 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+             "scalePitches": ["E♭", "F", "G♭", "A♭", "B♭", "C♭", "D♭"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+            {"id": "harmonic_minor", "name": "E♭ 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+             "scalePitches": ["E♭", "F", "G♭", "A♭", "B♭", "C♭", "D"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+        ],
+    },
+    {
+        "id": "canon",
+        "title": "D 大调卡农",
+        "direction": "major-to-minor",
+        "tonicPc": 2,  # D
+        "reverb": 24,
+        "builder": build_canon_base,
+        "modes": [
+            {"id": "major", "name": "D 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+             "scalePitches": ["D", "E", "F#", "G", "A", "B", "C#"], "changedDegrees": [], "shift": {}},
+            {"id": "natural_minor", "name": "D 自然小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+             "scalePitches": ["D", "E", "F", "G", "A", "B♭", "C"], "changedDegrees": [2, 5, 6], "shift": {4: -1, 9: -1, 11: -1}},
+            {"id": "harmonic_minor", "name": "D 和声小调", "theme": "harmonic", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+             "scalePitches": ["D", "E", "F", "G", "A", "B♭", "C#"], "changedDegrees": [2, 5], "shift": {4: -1, 9: -1}},
+        ],
+    },
+    {
+        "id": "elise",
+        "title": "致爱丽丝",
+        "direction": "minor-to-major",
+        "tonicPc": 9,  # A
+        "reverb": 24,
+        "builder": build_elise_base,
+        "modes": [
+            {"id": "minor", "name": "A 小调", "theme": "minor", "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
+             "scalePitches": ["A", "B", "C", "D", "E", "F", "G/G#"], "changedDegrees": [], "shift": {}},
+            {"id": "major", "name": "A 大调", "theme": "major", "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+             "scalePitches": ["A", "B", "C#", "D", "E", "F#", "G#"], "changedDegrees": [2, 5, 6], "shift": {3: +1, 8: +1, 10: +1}},
+            {"id": "phrygian", "name": "A 弗里吉亚", "theme": "harmonic", "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+             "scalePitches": ["A", "B♭", "C", "D", "E", "F", "G"], "changedDegrees": [1, 6], "shift": {2: -1, 11: -1}},
+        ],
+    },
+]
+
+
+def encode_m4a(source_caf: Path, output_m4a: Path, duration: float):
+    readings = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(source_caf), "-af", "ebur128=peak=true", "-f", "null", "-"],
+        capture_output=True, text=True, check=True
+    ).stderr
+    loudness = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", readings)[-1])
+    peak = float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", readings)[-1])
+    gain = min(-16.5 - loudness, -1.2 - peak)
+    af = (
+        f"volume={gain:.2f}dB,"
+        f"afade=t=out:st={duration - 0.65:.3f}:d=0.65"
+    )
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(source_caf), "-af", af,
+         "-c:a", "aac", "-b:a", "144k", "-movflags", "+faststart", str(output_m4a)],
+        check=True
+    )
+
+
+def main(only_ids=()):
+    only_set = set(only_ids)
+    catalog_path = DATA_DIR / "catalog.json"
+    existing = {}
+    if only_set and catalog_path.exists():
+        existing = {p["id"]: p for p in json.loads(catalog_path.read_text(encoding="utf-8"))}
+
+    catalog = []
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        renderer = tmp / "piano_render"
+        print("Compiling CoreAudio Grand Piano + CC64 Pedal renderer...", flush=True)
+        subprocess.run(["swiftc", "-O", str(SWIFT_SRC), "-o", str(renderer)], check=True)
+
+        for spec in PIECES_SPEC:
+            if only_set and spec["id"] not in only_set and spec["id"] in existing:
+                catalog.append(existing[spec["id"]])
+                continue
+            base_notes, pedals, duration = spec["builder"]()
+            base_notes = arrange_voices(base_notes)
+            tonic = spec["tonicPc"]
+
+            mode_pitches_by_id = {}
+            mode_entries = []
+
+            for m in spec["modes"]:
+                shifted = []
+                pitches_list = []
+                changed_n = 0
+                for n in base_notes:
+                    npitch = map_pitch(n["pitch"], tonic, m["shift"])
+                    if npitch != n["pitch"]:
+                        changed_n += 1
+                    pitches_list.append(npitch)
+                    shifted.append(dict(start=n["start"], end=n["end"], pitch=npitch, velocity=n["velocity"]))
+
+                shifted_arranged = arrange_voices(shifted)
+                mode_pitches_by_id[m["id"]] = pitches_list
+
+                score_json = tmp / f"{spec['id']}_{m['id']}.json"
+                caf_file = tmp / f"{spec['id']}_{m['id']}.caf"
+                m4a_file = AUDIO_DIR / f"{spec['id']}_{m['id']}.m4a"
+                score_json.write_text(json.dumps({"notes": shifted_arranged, "pedals": pedals}))
+                sf2_arg = str(SALAMANDER_SF2) if SALAMANDER_SF2.exists() else ""
+                reverb_wet = max(10, int(spec["reverb"]) - 6) if sf2_arg else spec["reverb"]
+                subprocess.run(
+                    [str(renderer), str(score_json), str(caf_file), str(duration), str(reverb_wet), sf2_arg],
+                    check=True
+                )
+                encode_m4a(caf_file, m4a_file, duration)
+
+                size_kb = m4a_file.stat().st_size / 1024
+                pct = changed_n / len(base_notes) * 100
+                print(
+                    f"  [{spec['title']}] {m['name']}: {duration:.1f}s, {len(base_notes)} notes, "
+                    f"{len(pedals)} pedals, {changed_n} altered ({pct:.1f}%), {size_kb:.0f} KB",
+                    flush=True
+                )
+
+                mode_entries.append({
+                    "id": m["id"],
+                    "name": m["name"],
+                    "theme": m["theme"],
+                    "formula": m["formula"],
+                    "scalePitches": m["scalePitches"],
+                    "changedDegrees": m["changedDegrees"],
+                    "audio": f"audio/{spec['id']}_{m['id']}.m4a",
+                    "shiftMap": {str(k): v for k, v in m["shift"].items()}
+                })
+
+            mode_ids = [m["id"] for m in spec["modes"]]
+            timeline = [
+                [
+                    round(n["start"], 4),
+                    round(n["end"], 4),
+                    n["pitch"],
+                    n["velocity"],
+                    *[mode_pitches_by_id[mid][idx] for mid in mode_ids]
+                ]
+                for idx, n in enumerate(base_notes)
+            ]
+
+            (DATA_DIR / f"{spec['id']}.json").write_text(
+                json.dumps({"id": spec["id"], "duration": duration, "notes": timeline}, separators=(",", ":"))
+            )
+
+            catalog.append({
+                "id": spec["id"],
+                "title": spec["title"],
+                "direction": spec["direction"],
+                "tonicPc": tonic,
+                "duration": duration,
+                "dataUrl": f"data/{spec['id']}.json",
+                "modes": mode_entries
+            })
+
+    (DATA_DIR / "catalog.json").write_text(
+        json.dumps(catalog, ensure_ascii=False, indent=2),
+        encoding="utf-8"
+    )
+    print(f"\nDone! Generated {len(catalog)} pieces × 3 modes = {len(catalog) * 3} audio tracks.", flush=True)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

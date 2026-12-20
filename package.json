@@ -1,0 +1,23 @@
+{
+  "name": "piano-modes",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "deploy": "pnpm run build && wrangler deploy",
+    "build:audio": "uv run scripts/build_tracks.py",
+    "import": "uv run scripts/import_audio.py"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "wrangler": "^4.176.0"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

@@ -12,6 +12,12 @@ const MINOR_SEMITONES = [0, 2, 3, 5, 7, 8, 10];
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${Math.floor(s % 60).toString().padStart(2, '0')}`;
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const isMobileViewport = () => window.matchMedia('(max-width: 960px)').matches;
+
+function shortModeLabel(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/);
+  return parts.length > 1 ? parts.slice(1).join(' ') : fullName;
+}
 
 const SONG_ICONS: Record<string, string> = {
   birthday: '<path d="M4 15h12v-4H4v4zm1-4V8.5M10 11V7.5M15 11V8.5M10 4.5v1"/>',
@@ -156,7 +162,8 @@ const PLAY_MODE_META: Record<PlayMode, { label: string; svg: string }> = {
 const el = {
   shareBtn: byId<HTMLButtonElement>('shareBtn'),
   mascotStage: byId<HTMLButtonElement>('mascotStage'),
-  mascotArt: byId<HTMLDivElement>('mascotArt'),
+  mascotArt: byId<HTMLSpanElement>('mascotArt'),
+  stageSongBtn: byId<HTMLButtonElement>('stageSongBtn'),
   skyDecor: byId<HTMLDivElement>('skyDecor'),
   nowPiece: byId<HTMLSpanElement>('nowPiece'),
   nowMode: byId<HTMLSpanElement>('nowMode'),
@@ -172,7 +179,6 @@ const el = {
   loading: byId<HTMLDivElement>('loading'),
   playModeBtn: byId<HTMLButtonElement>('playModeBtn'),
   playModeIcon: byId<HTMLSpanElement>('playModeIcon'),
-  playModeText: byId<HTMLSpanElement>('playModeText'),
   prevBtn: byId<HTMLButtonElement>('prevBtn'),
   playBtn: byId<HTMLButtonElement>('playBtn'),
   nextBtn: byId<HTMLButtonElement>('nextBtn'),
@@ -183,6 +189,13 @@ const el = {
   seek: byId<HTMLInputElement>('seek'),
   cueMarkers: byId<HTMLDivElement>('cueMarkers'),
   modeTabs: byId<HTMLDivElement>('modeTabs'),
+  scalePopover: byId<HTMLDivElement>('scalePopover'),
+  scalePopoverTitle: byId<HTMLSpanElement>('scalePopoverTitle'),
+  scaleToggleDesktop: byId<HTMLButtonElement>('scaleToggleDesktop'),
+  scaleToggleMobile: byId<HTMLButtonElement>('scaleToggleMobile'),
+  scaleSummaryDesktop: byId<HTMLSpanElement>('scaleSummaryDesktop'),
+  scaleSummaryMobile: byId<HTMLSpanElement>('scaleSummaryMobile'),
+  closeScaleBtn: byId<HTMLButtonElement>('closeScaleBtn'),
   scaleDegrees: byId<HTMLDivElement>('scaleDegrees'),
   scalePlayBtn: byId<HTMLButtonElement>('scalePlayBtn')
 };
@@ -200,6 +213,7 @@ let playMode: PlayMode = 'list';
 let autoMorph = true;
 let seeking = false;
 let drawerOpen = false;
+let scaleOpen = false;
 
 const currentPiece = () => pieces[pieceIdx];
 const currentMode = (): ModeSpec => currentPiece().modes[modeIdx];
@@ -224,6 +238,14 @@ function setDrawerOpen(open: boolean) {
   el.playlistDrawer.classList.toggle('is-open', open);
   el.drawerBackdrop.hidden = !open;
   el.mobileListBtn.setAttribute('aria-expanded', String(open));
+  el.stageSongBtn.setAttribute('aria-expanded', String(open));
+}
+
+function setScaleOpen(open: boolean) {
+  scaleOpen = open;
+  el.scalePopover.hidden = !open;
+  el.scaleToggleDesktop.setAttribute('aria-expanded', String(open));
+  el.scaleToggleMobile.setAttribute('aria-expanded', String(open));
 }
 
 function syncPlayState() {
@@ -250,7 +272,6 @@ function setAutoMorph(enabled: boolean) {
 function renderPlayMode() {
   const meta = PLAY_MODE_META[playMode];
   el.playModeIcon.innerHTML = meta.svg;
-  el.playModeText.textContent = meta.label;
   el.playModeBtn.setAttribute('aria-label', meta.label);
   el.playModeBtn.title = `播放模式：${meta.label}（点击切换）`;
   document.body.dataset.playMode = playMode;
@@ -286,19 +307,14 @@ function renderSongs() {
     btn.dataset.piece = p.id;
     btn.setAttribute('aria-selected', String(active));
     const iconSvg = SONG_ICONS[p.id] ?? SONG_ICONS.ode;
-    const leftLead = active
+    const iconInner = active
       ? '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>'
-      : `<span class="song-num">${String(i + 1).padStart(2, '0')}</span>`;
+      : `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconSvg}</svg>`;
 
     btn.innerHTML = `
-      ${leftLead}
-      <span class="song-icon">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconSvg}</svg>
-      </span>
-      <span class="song-main">
-        <span class="song-name">${p.title}</span>
-      </span>
-      <span class="song-meta">${p.modes[0].name} · ${fmt(p.duration)}</span>
+      <span class="song-icon">${iconInner}</span>
+      <span class="song-name">${p.title}</span>
+      <span class="song-dur">${fmt(p.duration)}</span>
     `;
     btn.addEventListener('click', () => {
       setDrawerOpen(false);
@@ -319,9 +335,8 @@ function renderModes() {
     btn.className = 'mode-tab';
     btn.dataset.mode = m.id;
     btn.setAttribute('aria-selected', String(i === modeIdx));
-    btn.innerHTML = `${MODE_FACE_SVGS[m.theme]}<span>${m.name}</span>`;
+    btn.innerHTML = `${MODE_FACE_SVGS[m.theme]}<span>${shortModeLabel(m.name)}</span>`;
     btn.addEventListener('click', () => {
-      // Manual mode click takes priority and cleanly turns off auto-morph
       if (autoMorph) setAutoMorph(false);
       selectMode(i);
     });
@@ -336,6 +351,12 @@ function renderScale() {
   const degrees = mode.formula.split(' · ');
   const semis = scaleSemitones(piece, mode);
   const tonicMidi = 60 + piece.tonicPc;
+
+  const changedLabels = mode.changedDegrees.map((idx) => degrees[idx] ?? String(idx + 1));
+  const summary = changedLabels.length ? changedLabels.join('·') : '原调 7 音';
+  el.scaleSummaryDesktop.textContent = changedLabels.length ? `音阶 ${summary}` : '音阶';
+  el.scaleSummaryMobile.textContent = summary;
+  el.scalePopoverTitle.textContent = `${mode.name} · 七声音阶`;
 
   el.scaleDegrees.innerHTML = '';
   mode.scalePitches.forEach((pitch, i) => {
@@ -366,7 +387,7 @@ function applyState() {
   document.body.dataset.piece = piece.id;
   document.body.dataset.mode = mode.id;
   el.nowPiece.textContent = piece.title;
-  el.nowMode.textContent = autoMorph ? `${mode.name} · 自动切调` : mode.name;
+  el.nowMode.textContent = mode.name;
   el.mascotArt.innerHTML = MASCOT_SVGS[mode.theme];
   el.skyDecor.innerHTML = SKY_DECOR_SVGS[mode.theme];
   renderSongs();
@@ -504,6 +525,10 @@ engine.onEnded(() => {
 
 el.autoMorphBtn.addEventListener('click', () => setAutoMorph(!autoMorph));
 
+el.scaleToggleDesktop.addEventListener('click', () => setScaleOpen(!scaleOpen));
+el.scaleToggleMobile.addEventListener('click', () => setScaleOpen(!scaleOpen));
+el.closeScaleBtn.addEventListener('click', () => setScaleOpen(false));
+
 el.shareBtn.addEventListener('click', () => {
   if (!pieces.length) return;
   const piece = currentPiece();
@@ -533,6 +558,14 @@ el.mascotStage.addEventListener('click', () => {
     engine.previewNote(base + s, 0.9, 0.14, i * 0.035);
     stage.flashKey(base + s, 320);
   });
+});
+
+el.stageSongBtn.addEventListener('click', () => {
+  if (isMobileViewport()) {
+    setDrawerOpen(!drawerOpen);
+  } else {
+    stepPiece(1);
+  }
 });
 
 el.playModeBtn.addEventListener('click', () => {
@@ -584,8 +617,9 @@ el.scalePlayBtn.addEventListener('click', () => {
 
 window.addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement) return;
-  if (e.key === 'Escape' && drawerOpen) {
-    setDrawerOpen(false);
+  if (e.key === 'Escape') {
+    if (drawerOpen) setDrawerOpen(false);
+    if (scaleOpen) setScaleOpen(false);
     return;
   }
   if (e.code === 'Space') {
@@ -637,7 +671,6 @@ async function start() {
   renderPlayMode();
   pieces = (await (await fetch('/data/catalog.json')).json()) as Piece[];
 
-  // Restore deep-linked piece, mode, and auto-morph state from URL (default autoMorph = true!)
   const params = new URLSearchParams(window.location.search);
   const reqPiece = params.get('piece');
   const reqMode = params.get('mode');
@@ -654,7 +687,6 @@ async function start() {
     if (foundMode >= 0) startModeIdx = foundMode;
   }
 
-  // Default autoMorph to ON unless explicitly disabled via auto=0 or a non-default manual mode link without auto=1
   if (reqAutoParam === '0') {
     autoMorph = false;
   } else if (reqAutoParam === '1') {

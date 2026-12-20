@@ -26,12 +26,19 @@
             <rect x="24.8" y="12" width="4.4" height="11" rx="1.4" fill="#2b2438" />
           </svg>
           <h1>调式琴房</h1>
-          <span id="appVersion" class="version-tag">v1.0.0</span>
         </div>
 
         <div class="topbar-actions">
+          <button id="shareBtn" class="soft-tool-btn" type="button" aria-label="生成分享卡片" title="生成分享卡片">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13V3.5M6.5 7L10 3.5 13.5 7" />
+              <path d="M4 11.5v4A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-4" />
+            </svg>
+            <span class="soft-tool-text">分享</span>
+          </button>
+
           <a
-            class="topbar-link"
+            class="soft-tool-btn icon-only"
             href="https://github.com/holynova/piano-modes"
             target="_blank"
             rel="noreferrer"
@@ -41,57 +48,64 @@
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.72 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z" />
             </svg>
-            <span class="topbar-link-text">GitHub</span>
           </a>
-
-          <button id="shareBtn" class="share-trigger" type="button" aria-label="生成分享卡片" title="生成分享卡片">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10 13V3.5M6.5 7L10 3.5 13.5 7" />
-              <path d="M4 11.5v4A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-4" />
-            </svg>
-            <span>分享卡片</span>
-          </button>
         </div>
       </header>
 
       <div class="studio-grid">
-        <!-- Music-Player Playlist (Desktop Sidebar / Mobile Bottom Sheet Drawer) -->
+        <!-- Simplified Song Picker (Desktop Left Sidebar / Mobile Bottom Sheet Drawer) -->
         <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
-        <aside id="playlistDrawer" class="playlist-panel" aria-label="曲目清单">
+        <aside id="playlistDrawer" class="playlist-panel" aria-label="选曲列表">
           <div class="drawer-handle" aria-hidden="true"><span></span></div>
           <div class="playlist-head">
-            <span class="playlist-title">播放列表</span>
+            <span class="playlist-title">选曲换歌</span>
             <span id="playlistCount" class="playlist-count">12 首</span>
-            <button id="closeDrawerBtn" class="drawer-close" type="button" aria-label="关闭播放列表">
+            <button id="closeDrawerBtn" class="drawer-close" type="button" aria-label="关闭选曲列表">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <path d="M4 4l8 8M12 4l-8 8" />
               </svg>
             </button>
           </div>
           <div id="songList" class="song-list" role="listbox" aria-label="选择曲目"></div>
+          <div class="playlist-foot">
+            <span id="appVersion" class="version-quiet">v1.1.0</span>
+          </div>
         </aside>
 
-        <!-- Native Music App Now-Playing Column -->
+        <!-- Main Focus Stage Column -->
         <main class="stage-column">
-          <!-- 1. Hero Visualizer ("Album Art") -->
+          <!-- 1. Hero Piano Stage with Floating Song-Switcher Pill -->
           <div class="stage-box">
             <canvas id="stage" aria-label="钢琴瀑布流与键盘"></canvas>
+
+            <!-- Floating Song Pill: Mascot (audition chord) + Song Switcher (open list on mobile / quick-next on desktop) -->
+            <div class="stage-song-pill">
+              <button id="mascotStage" class="stage-mascot-btn" type="button" aria-label="试听当前调式和弦" title="点击试听当前调式主和弦">
+                <span id="mascotArt" class="mascot-art" aria-hidden="true"></span>
+              </button>
+
+              <button id="stageSongBtn" class="stage-picker-btn" type="button" aria-label="切换曲目" aria-controls="playlistDrawer" aria-expanded="false" title="点击换歌">
+                <span id="nowPiece" class="now-piece">—</span>
+                <span id="nowMode" class="now-mode-chip">—</span>
+                <span class="picker-cue">
+                  <span class="picker-cue-text">换歌</span>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4.5 6.2L8 9.8l3.5-3.6" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+
             <div id="skyDecor" class="sky-decor" aria-hidden="true"></div>
             <div id="loading" class="loading" hidden aria-live="polite">加载三角钢琴音轨…</div>
           </div>
 
-          <!-- 2. Now-Playing Track Row (Animated Mascot + Title/Mode + Auto-Morph & Scale Audition) -->
-          <div class="now-row">
-            <button id="mascotStage" class="mascot-track" type="button" aria-label="试听当前调式主和弦" title="点我试听和弦情绪">
-              <div id="mascotArt" class="mascot-art" aria-hidden="true"></div>
-              <div class="mascot-info">
-                <span id="nowPiece" class="now-piece">—</span>
-                <span id="nowMode" class="now-mode">—</span>
-              </div>
-            </button>
+          <!-- 2. Mobile Sub-Row (Auto-Morph + Foldable Scale Pill) -->
+          <div class="mode-bar">
+            <div id="modeTabs" class="mode-tabs" role="tablist" aria-label="调式"></div>
 
-            <div class="now-actions">
-              <button id="autoMorphBtn" class="pill-action auto-btn" type="button" aria-pressed="true" title="在乐句切换点自动在大小调之间变形">
+            <div class="mode-extras">
+              <button id="autoMorphBtn" class="auto-btn" type="button" aria-pressed="true" title="在乐句切换点自动在大小调之间变形">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M10 2.5l1.8 4.2L16 8.5l-4.2 1.8L10 14.5l-1.8-4.2L4 8.5l4.2-1.8z" />
                   <path d="M15.5 14l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z" />
@@ -99,40 +113,54 @@
                 <span>自动切调</span>
               </button>
 
-              <button id="scalePlayBtn" class="pill-action" type="button" aria-label="试听七声音阶" title="试听七声音阶">
+              <button id="scaleToggleMobile" class="scale-chip mobile-only-chip" type="button" aria-expanded="false" aria-controls="scalePopover" title="展开七声音阶对照">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M8 14.5V5.5l8-1.5v9" />
                   <circle cx="5.8" cy="14.8" r="2.2" />
                   <circle cx="13.8" cy="13.2" r="2.2" />
                 </svg>
-                <span class="pill-text">音阶</span>
+                <span id="scaleSummaryMobile">音阶</span>
               </button>
             </div>
           </div>
 
-          <!-- 3. 3 Mode Switcher Tabs -->
-          <div id="modeTabs" class="mode-tabs" role="tablist" aria-label="调式"></div>
+          <!-- Foldable 7-Note Scale Popover (Hidden by default to keep screen uncluttered) -->
+          <div id="scalePopover" class="scale-popover" hidden>
+            <div class="scale-popover-head">
+              <span id="scalePopoverTitle" class="scale-popover-title">七声音阶</span>
+              <div class="scale-popover-actions">
+                <button id="scalePlayBtn" class="scale-audition-btn" type="button">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 14.5V5.5l8-1.5v9" />
+                    <circle cx="5.8" cy="14.8" r="2.2" />
+                    <circle cx="13.8" cy="13.2" r="2.2" />
+                  </svg>
+                  <span>试听</span>
+                </button>
+                <button id="closeScaleBtn" class="scale-close-btn" type="button" aria-label="收起音阶">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 4l8 8M12 4l-8 8" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="scaleDegrees" class="scale-degrees" aria-label="七声音阶"></div>
+          </div>
 
-          <!-- 4. 7-Note Cartoon Xylophone Scale Strip -->
-          <div id="scaleDegrees" class="scale-degrees" aria-label="七声音阶"></div>
-
-          <!-- 5. Bottom-Anchored Music Software Transport Deck (Thumb Zone!) -->
+          <!-- 3. Streamlined Bottom Player Deck (Thumb Zone + Prominent Mobile Switch-Song CTA) -->
           <div class="player-deck">
             <div class="progress-row">
+              <span id="timeNow" class="time">0:00</span>
               <div class="seek-wrap">
                 <input id="seek" class="seek" type="range" min="0" max="100" step="0.05" value="0" aria-label="播放进度" />
                 <div id="cueMarkers" class="cue-markers" aria-hidden="true"></div>
               </div>
-              <div class="time-row">
-                <span id="timeNow" class="time">0:00</span>
-                <span id="timeEnd" class="time">0:00</span>
-              </div>
+              <span id="timeEnd" class="time">0:00</span>
             </div>
 
             <div class="controls-row">
-              <button id="playModeBtn" class="ctrl-btn mode-cycle-btn" type="button" aria-label="列表循环" title="列表循环">
+              <button id="playModeBtn" class="soft-ctrl-btn mode-cycle-btn" type="button" aria-label="列表循环" title="列表循环">
                 <span id="playModeIcon" aria-hidden="true"></span>
-                <span id="playModeText" class="ctrl-label">列表循环</span>
               </button>
 
               <div class="center-controls">
@@ -161,13 +189,25 @@
                 </button>
               </div>
 
-              <!-- Bottom-Right Queue Drawer Button on Mobile -->
-              <button id="mobileListBtn" class="ctrl-btn queue-btn" type="button" aria-label="播放列表" aria-controls="playlistDrawer" aria-expanded="false" title="播放列表">
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                  <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h9" />
-                </svg>
-                <span id="mobileListCount" class="queue-badge">12</span>
-              </button>
+              <!-- Desktop: Foldable Scale Chip | Mobile: Prominent Switch-Song Button -->
+              <div class="right-controls">
+                <button id="scaleToggleDesktop" class="scale-chip desktop-only-chip" type="button" aria-expanded="false" aria-controls="scalePopover" title="展开七声音阶对照">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 14.5V5.5l8-1.5v9" />
+                    <circle cx="5.8" cy="14.8" r="2.2" />
+                    <circle cx="13.8" cy="13.2" r="2.2" />
+                  </svg>
+                  <span id="scaleSummaryDesktop">音阶</span>
+                </button>
+
+                <button id="mobileListBtn" class="ctrl-btn queue-btn" type="button" aria-label="换歌列表" aria-controls="playlistDrawer" aria-expanded="false" title="打开曲目列表换歌">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h9" />
+                  </svg>
+                  <span>换歌</span>
+                  <span id="mobileListCount" class="queue-badge">12</span>
+                </button>
+              </div>
             </div>
           </div>
         </main>

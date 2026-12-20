@@ -169,7 +169,6 @@ const el = {
   nowMode: byId<HTMLSpanElement>('nowMode'),
   autoMorphBtn: byId<HTMLButtonElement>('autoMorphBtn'),
   mobileListBtn: byId<HTMLButtonElement>('mobileListBtn'),
-  mobileListCount: byId<HTMLSpanElement>('mobileListCount'),
   drawerBackdrop: byId<HTMLDivElement>('drawerBackdrop'),
   playlistDrawer: byId<HTMLElement>('playlistDrawer'),
   closeDrawerBtn: byId<HTMLButtonElement>('closeDrawerBtn'),
@@ -295,7 +294,6 @@ function renderCueMarkers() {
 
 function renderSongs() {
   el.playlistCount.textContent = `${pieces.length} 首`;
-  el.mobileListCount.textContent = String(pieces.length);
   el.songList.innerHTML = '';
 
   pieces.forEach((p, i) => {
@@ -536,7 +534,7 @@ el.shareBtn.addEventListener('click', () => {
   const { url, qrUrl } = buildShareUrls(piece.id, mode.id, autoMorph);
   void shareDialog.open({
     scope: 'result',
-    brand: '调式琴房',
+    brand: '大调转小调',
     piece,
     modeIndex: modeIdx,
     mode,

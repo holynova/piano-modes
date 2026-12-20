@@ -1,4 +1,4 @@
-# Piano Modes · 调式琴房
+# Piano Modes · 大调转小调
 
 An interactive cartoon piano studio that morphs 12 famous melodies seamlessly between Major, Natural Minor, and Harmonic Minor / Phrygian in real time—complete with Yamaha C5 concert grand audio, exact key-lane visualization, and phrase-synced automatic mode switching.
 

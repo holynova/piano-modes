@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>调式琴房 · Piano Modes</title>
-    <meta name="description" content="12 首经典钢琴曲大调与小调无缝切换演示，支持乐句自动切调、实时瀑布流键位对照与分享卡片。" />
-    <meta property="og:title" content="调式琴房 · Piano Modes" />
+    <title>大调转小调 · Piano Modes</title>
+    <meta name="description" content="把熟悉的钢琴曲，一键从大调变成小调。12 首经典曲目实时无缝切换大调与小调，支持乐句自动切调与分享卡片。" />
+    <meta property="og:title" content="大调转小调 · Piano Modes" />
     <meta property="og:description" content="实时无缝对比《生日快乐》《小星星》《婚礼进行曲》《肖邦夜曲》《致爱丽丝》在大调与小调之间的情绪变化。" />
     <meta property="og:url" content="https://piano-modes.xiaosang.cc/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -25,7 +25,7 @@
             <rect x="18.4" y="12" width="4.4" height="11" rx="1.4" fill="#2b2438" />
             <rect x="24.8" y="12" width="4.4" height="11" rx="1.4" fill="#2b2438" />
           </svg>
-          <h1>调式琴房</h1>
+          <h1>大调转小调</h1>
         </div>
 
         <div class="topbar-actions">
@@ -68,7 +68,7 @@
           </div>
           <div id="songList" class="song-list" role="listbox" aria-label="选择曲目"></div>
           <div class="playlist-foot">
-            <span id="appVersion" class="version-quiet">v1.1.0</span>
+            <span id="appVersion" class="version-quiet">v1.1.1</span>
           </div>
         </aside>
 
@@ -106,10 +106,7 @@
 
             <div class="mode-extras">
               <button id="autoMorphBtn" class="auto-btn" type="button" aria-pressed="true" title="在乐句切换点自动在大小调之间变形">
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M10 2.5l1.8 4.2L16 8.5l-4.2 1.8L10 14.5l-1.8-4.2L4 8.5l4.2-1.8z" />
-                  <path d="M15.5 14l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z" />
-                </svg>
+                <span class="auto-switch" aria-hidden="true"><span class="auto-knob"></span></span>
                 <span>自动切调</span>
               </button>
 
@@ -200,12 +197,10 @@
                   <span id="scaleSummaryDesktop">音阶</span>
                 </button>
 
-                <button id="mobileListBtn" class="ctrl-btn queue-btn" type="button" aria-label="换歌列表" aria-controls="playlistDrawer" aria-expanded="false" title="打开曲目列表换歌">
+                <button id="mobileListBtn" class="soft-ctrl-btn queue-btn" type="button" aria-label="选曲换歌" aria-controls="playlistDrawer" aria-expanded="false" title="打开曲目列表换歌">
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h9" />
                   </svg>
-                  <span>换歌</span>
-                  <span id="mobileListCount" class="queue-badge">12</span>
                 </button>
               </div>
             </div>

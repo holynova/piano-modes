@@ -258,7 +258,7 @@ export async function renderShareCardCanvas(payload: ShareCardPayload): Promise<
   ctx.fill();
   ctx.stroke();
 
-  // 3. Card Header: Brand icon + "调式琴房" + Mode/Auto pill
+  // 3. Card Header: Brand icon + "大调转小调" + Mode/Auto pill
   const innerX = pad + 44;
   const innerW = cardW - 88;
   drawBrandPianoIcon(ctx, innerX, pad + 38, 60, theme.accent);
@@ -410,7 +410,7 @@ export async function renderShareCardCanvas(payload: ShareCardPayload): Promise<
   ctx.fillStyle = INK;
   ctx.font = `800 34px ${fontSans}`;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('扫码打开调式琴房', innerX, footY + 96);
+  ctx.fillText('扫码打开大调转小调', innerX, footY + 96);
 
   ctx.fillStyle = '#5a516e';
   ctx.font = `600 24px ${fontSans}`;
@@ -504,8 +504,8 @@ export function setupShareDialog(): ShareDialogController {
     try {
       await navigator.share({
         files: [currentFile],
-        title: '调式琴房',
-        text: `在调式琴房听《${currentFile.name.split('·')[0].trim()}》大小调无缝切换`,
+        title: '大调转小调',
+        text: `在大调转小调听《${currentFile.name.split('·')[0].trim()}》大小调无缝切换`,
         url: currentUrl
       });
       track('share_card_native');
@@ -547,9 +547,9 @@ export function setupShareDialog(): ShareDialogController {
       if (!blob) throw new Error('PNG encoding failed');
 
       objectUrl = URL.createObjectURL(blob);
-      const filename = `${payload.piece.title} · ${payload.mode.name} · 调式琴房.png`;
+      const filename = `${payload.piece.title} · ${payload.mode.name} · 大调转小调.png`;
       previewImg.src = objectUrl;
-      previewImg.alt = `《${payload.piece.title}》${payload.mode.name} 调式琴房分享卡片`;
+      previewImg.alt = `《${payload.piece.title}》${payload.mode.name} 大调转小调分享卡片`;
       downloadBtn.href = objectUrl;
       downloadBtn.download = filename;
 

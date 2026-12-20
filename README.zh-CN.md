@@ -1,10 +1,10 @@
-# 调式琴房 · Piano Modes
+# 大调转小调 · Piano Modes
 
 一款手绘卡通风格的钢琴大小调实时转换演示站：内置 12 首耳熟能详的经典钢琴曲与 36 轨雅马哈 C5 三角钢琴音轨，支持演奏中零延迟无缝切换大调、自然小调与和声小调，并默认开启「乐句自动切调」。
 
 **[在线体验](https://piano-modes.xiaosang.cc/)** · **[移动端《生日快乐》演示视频 (MP4)](https://piano-modes.xiaosang.cc/media/birthday-mobile-demo.mp4)** · **[GitHub 仓库](https://github.com/holynova/piano-modes)** · **[English](README.md)** · `v1.0.0`
 
-![调式琴房桌面端演奏《生日快乐》C 自然小调实时界面](assets/screenshot.png)
+![大调转小调桌面端演奏《生日快乐》C 自然小调实时界面](assets/screenshot.png)
 
 ## 移动端演示：《生日快乐》自动切调录屏（30 秒含原声）
 
@@ -44,4 +44,4 @@ pnpm run build
 
 ## 手机扫码直达
 
-<a href="https://piano-modes.xiaosang.cc/"><img src="assets/qr.png" alt="扫码打开调式琴房" width="128" /></a>
+<a href="https://piano-modes.xiaosang.cc/"><img src="assets/qr.png" alt="扫码打开大调转小调" width="128" /></a>

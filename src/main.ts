@@ -525,9 +525,12 @@ function triggerMorphPop(node: HTMLElement) {
   node.classList.add('is-morphing');
 }
 
+let lastTimeText = '';
+let lastSeekStep = -1;
+
 function setSeekPercent(pct: number) {
-  const clamped = Math.max(0, Math.min(100, pct));
-  el.seekFill.style.width = `${clamped}%`;
+  const ratio = Math.max(0, Math.min(1, pct / 100));
+  el.seekFill.style.transform = `scaleX(${ratio})`;
 }
 
 function applyModeVisuals() {
@@ -633,6 +636,8 @@ async function selectPiece(idx: number, autoPlay: boolean, initialModeIdx?: numb
 
   el.seek.max = String(piece.duration);
   el.seek.value = '0';
+  lastSeekStep = 0;
+  lastTimeText = '0:00';
   setSeekPercent(0);
   el.timeNow.textContent = '0:00';
   el.timeEnd.textContent = fmt(piece.duration);
@@ -752,8 +757,13 @@ el.drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
 el.seek.addEventListener('input', () => {
   seeking = true;
   const v = Number(el.seek.value);
-  el.timeNow.textContent = fmt(v);
+  const label = fmt(v);
+  if (label !== lastTimeText) {
+    lastTimeText = label;
+    el.timeNow.textContent = label;
+  }
   setSeekPercent((v / currentPiece().duration) * 100);
+  stage.markDirty();
 });
 el.seek.addEventListener('change', () => {
   const v = Number(el.seek.value);
@@ -762,6 +772,7 @@ el.seek.addEventListener('change', () => {
     if (target !== modeIdx) applyModeChange(target);
   }
   engine.seek(v);
+  stage.markDirty();
   seeking = false;
 });
 
@@ -810,9 +821,9 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-function loop() {
-  const t = engine.getTime();
+function loop(frameNowMs: number) {
   const playing = engine.isPlaying();
+  const t = seeking ? Number(el.seek.value) : playing ? engine.getVisualTime(frameNowMs) : engine.getTime();
 
   // Live phrase-boundary automatic mode morphing
   if (autoMorph && playing && pieces.length) {
@@ -822,11 +833,20 @@ function loop() {
     }
   }
 
-  stage.render(t, playing);
+  stage.render(t, playing, frameNowMs);
   if (pieces.length && !seeking) {
-    el.seek.value = t.toFixed(2);
-    el.timeNow.textContent = fmt(t);
-    setSeekPercent((t / currentPiece().duration) * 100);
+    const dur = currentPiece().duration;
+    setSeekPercent((t / dur) * 100);
+    const step = Math.round(t * 20);
+    if (step !== lastSeekStep) {
+      lastSeekStep = step;
+      el.seek.value = (step / 20).toFixed(2);
+    }
+    const label = fmt(t);
+    if (label !== lastTimeText) {
+      lastTimeText = label;
+      el.timeNow.textContent = label;
+    }
   }
   requestAnimationFrame(loop);
 }

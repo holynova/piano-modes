@@ -97,12 +97,19 @@ export class PianoStage {
   private kbTop = 288;
 
   private timeline: PieceTimeline | null = null;
+  private maxNoteDur = 2.0;
   private modeIndex = 0;
   private prevModeIndex = 0;
   private mode: ModeSpec | null = null;
   private prevTheme: ModeTheme = 'major';
   private morphStartMs = -9999;
   private tonicPc = 0;
+
+  private backdropCanvas: HTMLCanvasElement | null = null;
+  private backdropTheme: ModeTheme | null = null;
+  private backdropDirty = true;
+  private needsRedraw = true;
+  private lastFrameMs = 0;
 
   private particles: PopParticle[] = [];
   private stickers: PopSticker[] = [];
@@ -128,6 +135,12 @@ export class PianoStage {
 
   public setPiece(timeline: PieceTimeline, tonicPc: number, modeIndex: number, mode: ModeSpec) {
     this.timeline = timeline;
+    let maxD = 1.0;
+    for (let i = 0; i < timeline.notes.length; i++) {
+      const d = timeline.notes[i].end - timeline.notes[i].start;
+      if (d > maxD) maxD = d;
+    }
+    this.maxNoteDur = maxD;
     this.tonicPc = tonicPc;
     this.particles = [];
     this.stickers = [];
@@ -138,6 +151,8 @@ export class PianoStage {
     this.mode = mode;
     this.prevTheme = mode.theme;
     this.morphStartMs = -9999;
+    this.backdropDirty = true;
+    this.needsRedraw = true;
   }
 
   public setMode(modeIndex: number, mode: ModeSpec) {
@@ -152,10 +167,17 @@ export class PianoStage {
     }
     this.modeIndex = modeIndex;
     this.mode = mode;
+    this.backdropDirty = true;
+    this.needsRedraw = true;
+  }
+
+  public markDirty() {
+    this.needsRedraw = true;
   }
 
   public flashKey(midi: number, ms = 300) {
     this.flash = { midi, until: performance.now() + ms };
+    this.needsRedraw = true;
     const k = this.keyMap.get(midi);
     if (k) {
       const theme = this.mode?.theme ?? 'major';
@@ -177,6 +199,73 @@ export class PianoStage {
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
     this.layoutKeys();
+    this.backdropDirty = true;
+    this.needsRedraw = true;
+  }
+
+  private drawBackdropTo(ctx: CanvasRenderingContext2D, bgTop: string, bgBot: string) {
+    const W = this.w;
+    const kbTop = this.kbTop;
+
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, kbTop);
+    bgGrad.addColorStop(0, bgTop);
+    bgGrad.addColorStop(1, bgBot);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, kbTop);
+
+    // Subtle vertical key-lane bands
+    ctx.fillStyle = 'rgba(43, 36, 56, 0.045)';
+    for (const k of this.keys) {
+      if (k.black) {
+        ctx.fillRect(k.laneX, 0, k.laneW, kbTop);
+      }
+    }
+    ctx.strokeStyle = 'rgba(43, 36, 56, 0.1)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (const k of this.keys) {
+      if (!k.black && k.midi % 12 === 0) {
+        ctx.moveTo(k.x, 0);
+        ctx.lineTo(k.x, kbTop);
+      }
+    }
+    ctx.stroke();
+
+    // Soft dashed horizontal beat reference lines
+    ctx.save();
+    ctx.strokeStyle = 'rgba(43, 36, 56, 0.06)';
+    ctx.setLineDash([4, 6]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let s = 1; s <= 2; s++) {
+      const y = kbTop - (s / LOOKAHEAD) * kbTop;
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  private ensureBackdropCache(theme: ModeTheme) {
+    const pw = Math.round(this.w * this.dpr);
+    const ph = Math.max(1, Math.round(this.kbTop * this.dpr));
+    if (!this.backdropCanvas) {
+      this.backdropCanvas = document.createElement('canvas');
+    }
+    if (!this.backdropDirty && this.backdropTheme === theme && this.backdropCanvas.width === pw && this.backdropCanvas.height === ph) {
+      return;
+    }
+    this.backdropCanvas.width = pw;
+    this.backdropCanvas.height = ph;
+    const bctx = this.backdropCanvas.getContext('2d');
+    if (!bctx) return;
+    bctx.save();
+    bctx.scale(this.dpr, this.dpr);
+    const pal = MODE_PALETTE[theme];
+    this.drawBackdropTo(bctx, pal.bgTop, pal.bgBot);
+    bctx.restore();
+    this.backdropTheme = theme;
+    this.backdropDirty = false;
   }
 
   private layoutKeys() {
@@ -487,7 +576,25 @@ export class PianoStage {
     ctx.restore();
   }
 
-  public render(time: number, playing = false) {
+  public render(time: number, playing = false, frameNowMs = performance.now()) {
+    const rawMorph = this.morphStartMs > 0 ? Math.min(1, (frameNowMs - this.morphStartMs) / MORPH_MS) : 1;
+    const isMorphing = rawMorph < 1;
+    const hasFlash = Boolean(this.flash && frameNowMs < this.flash.until);
+    if (this.flash && !hasFlash) {
+      this.flash = null;
+      this.needsRedraw = true;
+    }
+
+    // Skip redundant redraws when completely idle & paused
+    if (!playing && !isMorphing && !hasFlash && !this.particles.length && !this.stickers.length && !this.needsRedraw && Math.abs(time - this.lastTime) < 0.0005) {
+      this.lastFrameMs = frameNowMs;
+      return;
+    }
+    this.needsRedraw = false;
+
+    const dt = this.lastFrameMs > 0 ? Math.min(0.05, Math.max(0.001, (frameNowMs - this.lastFrameMs) / 1000)) : 1 / 60;
+    this.lastFrameMs = frameNowMs;
+
     const ctx = this.ctx;
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
@@ -497,7 +604,6 @@ export class PianoStage {
     const kbTop = this.kbTop;
     const kbH = this.kbH;
     const theme = this.mode?.theme ?? 'major';
-    const rawMorph = this.morphStartMs > 0 ? Math.min(1, (performance.now() - this.morphStartMs) / MORPH_MS) : 1;
     const morph = easeOutCubic(rawMorph);
     const prevPal = MODE_PALETTE[this.prevTheme];
     const nextPal = MODE_PALETTE[theme];
@@ -512,51 +618,32 @@ export class PianoStage {
             bgBot: lerpHex(prevPal.bgBot, nextPal.bgBot, morph)
           };
 
-    // 1. Cozy illustrated sky-paper roll backdrop
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, kbTop);
-    bgGrad.addColorStop(0, palette.bgTop);
-    bgGrad.addColorStop(1, palette.bgBot);
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, kbTop);
-
-    // 2. Subtle vertical key-lane bands
-    for (const k of this.keys) {
-      if (k.black) {
-        ctx.fillStyle = 'rgba(43, 36, 56, 0.045)';
-        ctx.fillRect(k.laneX, 0, k.laneW, kbTop);
-      } else if (k.midi % 12 === 0) {
-        ctx.strokeStyle = 'rgba(43, 36, 56, 0.1)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(k.x, 0);
-        ctx.lineTo(k.x, kbTop);
-        ctx.stroke();
+    // 1. Cozy illustrated sky-paper roll backdrop (cached offscreen when settled)
+    if (morph >= 1) {
+      this.ensureBackdropCache(theme);
+      if (this.backdropCanvas) {
+        ctx.drawImage(this.backdropCanvas, 0, 0, W, kbTop);
+      } else {
+        this.drawBackdropTo(ctx, palette.bgTop, palette.bgBot);
       }
+    } else {
+      this.drawBackdropTo(ctx, palette.bgTop, palette.bgBot);
     }
 
-    // Soft dashed horizontal beat reference lines
-    ctx.save();
-    ctx.strokeStyle = 'rgba(43, 36, 56, 0.06)';
-    ctx.setLineDash([4, 6]);
-    ctx.lineWidth = 1;
-    for (let s = 1; s <= 2; s++) {
-      const y = kbTop - (s / LOOKAHEAD) * kbTop;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(W, y);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // 3. Falling cartoon jelly-bean note capsules + active keys
-    // Collect visible notes first so we render in crisp layers:
-    //   Pass 1: Dashed original-pitch ghosts (for altered notes)
-    //   Pass 2: White-key solid notes
-    //   Pass 3: Black-key solid notes (on top, keeping semitone clusters cleanly legible)
+    // 2. Falling cartoon jelly-bean note capsules + active keys
+    // Binary-search first potentially visible note: O(log N + visible) instead of scanning from 0!
     const active = new Map<number, boolean>();
     if (this.timeline) {
       const notes = this.timeline.notes;
       const winEnd = time + LOOKAHEAD;
+      const searchStart = time - this.maxNoteDur - 0.1;
+      let lo = 0;
+      let hi = notes.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (notes[mid].start < searchStart) lo = mid + 1;
+        else hi = mid;
+      }
 
       interface VisibleNote {
         key: KeyRect;
@@ -574,7 +661,7 @@ export class PianoStage {
       }
       const visible: VisibleNote[] = [];
 
-      for (let i = 0; i < notes.length; i++) {
+      for (let i = lo; i < notes.length; i++) {
         const n = notes[i];
         if (n.start > winEnd) break;
         if (n.end < time - 0.06) continue;
@@ -655,16 +742,15 @@ export class PianoStage {
         ctx.restore();
       }
 
-      // Pass 2 & 3: Solid notes (white keys first, black keys on top)
+      // Pass 2 & 3: Solid notes (white keys first, black keys on top — zero per-note save/restore overhead)
+      ctx.strokeStyle = INK;
       const drawNoteBar = (vn: VisibleNote) => {
         const pad = 0.6;
         const bx = vn.drawX + pad;
         const bw = Math.max(4.5, vn.key.laneW - pad * 2);
         const radius = Math.min(5, bw / 2);
 
-        ctx.save();
         ctx.fillStyle = vn.fillColor;
-        ctx.strokeStyle = INK;
         ctx.lineWidth = vn.strokeWidth;
         this.roundRect(ctx, bx, vn.yTop, bw, vn.barH, radius);
         ctx.fill();
@@ -675,7 +761,6 @@ export class PianoStage {
           this.roundRect(ctx, bx + 1.8, vn.yTop + 2.2, Math.max(2, bw * 0.28), Math.min(8, vn.barH - 5), 2);
           ctx.fill();
         }
-        ctx.restore();
       };
 
       for (const vn of visible) {
@@ -686,33 +771,33 @@ export class PianoStage {
       }
     }
 
-    if (this.flash && performance.now() < this.flash.until) {
+    if (hasFlash && this.flash) {
       active.set(this.flash.midi, true);
     }
 
-    // 4. Update & draw tiny pop bubbles + expressive jumping cartoon stickers!
-    const dt = 1 / 60;
-    for (let i = this.particles.length - 1; i >= 0; i--) {
-      const p = this.particles[i];
-      p.life += dt;
-      if (p.life >= p.maxLife) {
-        this.particles.splice(i, 1);
-        continue;
-      }
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vy += 120 * dt;
-      const a = 1 - p.life / p.maxLife;
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.fillStyle = p.color;
+    // 4. Update & draw tiny pop bubbles + expressive jumping cartoon stickers (using real display dt!)
+    if (this.particles.length) {
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * a + 0.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const p = this.particles[i];
+        p.life += dt;
+        if (p.life >= p.maxLife) {
+          this.particles.splice(i, 1);
+          continue;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 120 * dt;
+        const a = 1 - p.life / p.maxLife;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * a + 0.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
     }
 
     for (let i = this.stickers.length - 1; i >= 0; i--) {

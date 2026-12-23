@@ -22,6 +22,7 @@ export class PianoEngine {
 
   private playing = false;
   private startCtxTime = 0;
+  private visualAnchorMs = 0;
   private offset = 0;
   private duration = 0;
   private onEndedCb: (() => void) | null = null;
@@ -83,6 +84,35 @@ export class PianoEngine {
     return t;
   }
 
+  /**
+   * Smooth display-refresh-locked playback clock for 60Hz/120Hz waterfall animation.
+   * AudioContext.currentTime updates in discrete hardware audio quanta (~10–21ms), which causes
+   * visible staircase micro-stutter on smooth displays. We drive animation from rAF's monotonic
+   * display timestamp and phase-lock (PLL) gently to AudioContext.currentTime (< 2ms accuracy).
+   */
+  public getVisualTime(frameNowMs: number): number {
+    if (!this.playing || !this.ctx) return this.offset;
+    const audioTime = this.offset + Math.max(0, this.ctx.currentTime - this.startCtxTime);
+    if (this.duration > 0 && audioTime >= this.duration) {
+      this.stop();
+      this.onEndedCb?.();
+      return 0;
+    }
+
+    let smooth = this.offset + Math.max(0, (frameNowMs - this.visualAnchorMs) / 1000);
+    const drift = audioTime - smooth;
+    if (Math.abs(drift) > 0.08) {
+      // Tab resumed or audio buffer jumped — resync anchor cleanly
+      this.visualAnchorMs = frameNowMs - Math.max(0, audioTime - this.offset) * 1000;
+      smooth = audioTime;
+    } else if (Math.abs(drift) > 0.002) {
+      // Gentle phase-locked drift correction (~5% per frame) — imperceptible, zero jitter
+      this.visualAnchorMs -= drift * 1000 * 0.05;
+      smooth = this.offset + Math.max(0, (frameNowMs - this.visualAnchorMs) / 1000);
+    }
+    return Math.min(this.duration > 0 ? this.duration : smooth, Math.max(0, smooth));
+  }
+
   public setMode(index: number) {
     this.modeIndex = index;
     if (!this.playing || !this.ctx || !this.gains.length) return;
@@ -121,6 +151,7 @@ export class PianoEngine {
 
     this.offset = pos;
     this.startCtxTime = startAt;
+    this.visualAnchorMs = performance.now() + (startAt - ctx.currentTime) * 1000;
     this.duration = loaded.duration;
     this.playing = true;
   }

@@ -6,7 +6,7 @@
   <strong><a href="https://piano-modes.xiaosang.cc/">Open Live Demo</a></strong> ·
   <a href="https://github.com/holynova/piano-modes">GitHub</a> ·
   <a href="./README.zh-CN.md">中文说明</a> ·
-  <code>v1.5.4</code>
+  <code>v1.5.5</code>
 </p>
 
 > **Flip familiar piano classics seamlessly between Major and Minor.**

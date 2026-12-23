@@ -322,7 +322,8 @@ function setLang(next: Lang) {
   saveLang(lang);
   applyStaticLang();
   if (pieces.length) {
-    applyState();
+    renderSongs(true);
+    applyPieceState(false);
     syncUrl();
   }
 }
@@ -389,8 +390,17 @@ function renderCueMarkers() {
   });
 }
 
-function renderSongs() {
+function songRowIconHtml(pieceId: string, active: boolean): string {
+  if (active) {
+    return '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>';
+  }
+  const iconSvg = SONG_ICONS[pieceId] ?? SONG_ICONS.ode;
+  return `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconSvg}</svg>`;
+}
+
+function renderSongs(preserveScroll = false) {
   const t = ui();
+  const prevScroll = preserveScroll ? el.songList.scrollTop : 0;
   el.playlistCount.textContent = t.trackCount(pieces.length);
   el.songList.innerHTML = '';
 
@@ -402,30 +412,47 @@ function renderSongs() {
     btn.className = 'song-row';
     btn.dataset.piece = p.id;
     btn.setAttribute('aria-selected', String(active));
-    const iconSvg = SONG_ICONS[p.id] ?? SONG_ICONS.ode;
-    const iconInner = active
-      ? '<span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>'
-      : `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconSvg}</svg>`;
 
     btn.innerHTML = `
-      <span class="song-icon">${iconInner}</span>
+      <span class="song-icon">${songRowIconHtml(p.id, active)}</span>
       <span class="song-name">${localizePieceTitle(p.id, p.title, lang)}</span>
       <span class="song-dur">${fmt(p.duration)}</span>
     `;
     btn.addEventListener('click', () => {
       setDrawerOpen(false);
-      if (i !== pieceIdx) void selectPiece(i, true);
+      if (i !== pieceIdx) void selectPiece(i, true, undefined, undefined, false);
       else if (!engine.isPlaying()) void togglePlay();
     });
     el.songList.appendChild(btn);
   });
 
-  const activeBtn = el.songList.querySelector<HTMLElement>('.song-row[aria-selected="true"]');
-  if (activeBtn) {
-    const top = activeBtn.offsetTop - el.songList.offsetTop;
-    const bottom = top + activeBtn.offsetHeight;
+  if (preserveScroll) {
+    el.songList.scrollTop = prevScroll;
+  }
+}
+
+function syncActiveSong(scrollIfOutOfView = false) {
+  const activeId = currentPiece().id;
+  let activeBtn: HTMLElement | null = null;
+  const rows = el.songList.querySelectorAll<HTMLElement>('.song-row');
+  rows.forEach((row) => {
+    const pid = row.dataset.piece ?? '';
+    const isNowActive = pid === activeId;
+    const wasActive = row.getAttribute('aria-selected') === 'true';
+    if (isNowActive !== wasActive) {
+      row.setAttribute('aria-selected', String(isNowActive));
+      const iconWrap = row.querySelector<HTMLElement>('.song-icon');
+      if (iconWrap) iconWrap.innerHTML = songRowIconHtml(pid, isNowActive);
+    }
+    if (isNowActive) activeBtn = row;
+  });
+
+  if (scrollIfOutOfView && activeBtn) {
+    const btnEl = activeBtn as HTMLElement;
+    const top = btnEl.offsetTop - el.songList.offsetTop;
+    const bottom = top + btnEl.offsetHeight;
     if (top < el.songList.scrollTop || bottom > el.songList.scrollTop + el.songList.clientHeight) {
-      el.songList.scrollTop = Math.max(0, top - Math.round((el.songList.clientHeight - activeBtn.offsetHeight) / 2));
+      el.songList.scrollTop = Math.max(0, top - Math.round((el.songList.clientHeight - btnEl.offsetHeight) / 2));
     }
   }
 }
@@ -538,7 +565,19 @@ function renderScale() {
   });
 }
 
-function applyState() {
+function applyModeVisuals() {
+  const mode = currentMode();
+  document.body.dataset.theme = mode.theme;
+  document.body.dataset.mode = mode.id;
+  el.nowMode.textContent = localizeModeFull(mode.name, lang);
+  el.mascotArt.innerHTML = MASCOT_SVGS[mode.theme];
+  el.skyDecor.innerHTML = SKY_DECOR_SVGS[mode.theme];
+  const tabs = el.modeTabs.querySelectorAll<HTMLElement>('.mode-tab');
+  tabs.forEach((tab, i) => tab.setAttribute('aria-selected', String(i === modeIdx)));
+  renderScale();
+}
+
+function applyPieceState(scrollSongIntoView = true) {
   const piece = currentPiece();
   const mode = currentMode();
   document.body.dataset.theme = mode.theme;
@@ -550,7 +589,7 @@ function applyState() {
   el.mascotArt.innerHTML = MASCOT_SVGS[mode.theme];
   el.skyDecor.innerHTML = SKY_DECOR_SVGS[mode.theme];
   renderInstruments();
-  renderSongs();
+  syncActiveSong(scrollSongIntoView);
   renderModes();
   renderScale();
   renderCueMarkers();
@@ -561,7 +600,7 @@ function applyModeChange(idx: number) {
   if (idx !== 0) lastAltMode = idx;
   engine.setMode(idx);
   stage.setMode(idx, currentMode());
-  applyState();
+  applyModeVisuals();
   syncUrl();
 }
 
@@ -609,7 +648,13 @@ async function fetchTimeline(piece: Piece): Promise<PieceTimeline> {
   return timeline;
 }
 
-async function selectPiece(idx: number, autoPlay: boolean, initialModeIdx?: number, explicitInst?: InstrumentId) {
+async function selectPiece(
+  idx: number,
+  autoPlay: boolean,
+  initialModeIdx?: number,
+  explicitInst?: InstrumentId,
+  scrollSongIntoView = true
+) {
   pieceIdx = idx;
   const piece = currentPiece();
   instrument = explicitInst ?? getDefaultInstrument(piece.id);
@@ -624,7 +669,7 @@ async function selectPiece(idx: number, autoPlay: boolean, initialModeIdx?: numb
 
   engine.stop();
   syncPlayState();
-  applyState();
+  applyPieceState(scrollSongIntoView);
   syncUrl();
 
   el.seek.max = String(piece.duration);
@@ -839,6 +884,7 @@ async function start() {
 
   applyStaticLang();
   pieces = (await (await fetch('/data/catalog.json')).json()) as Piece[];
+  renderSongs(false);
 
   const params = new URLSearchParams(window.location.search);
   const reqPiece = params.get('piece');

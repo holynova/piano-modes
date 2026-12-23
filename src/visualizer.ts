@@ -155,7 +155,7 @@ export class PianoStage {
       if (!BLACK_PCS.has(m % 12)) whites++;
     }
     const ww = this.w / whites;
-    const bw = ww * 0.58;
+    const bw = ww * 0.62;
     this.whiteW = ww;
 
     // Preserve authentic ~5.6:1 grand-piano white-key proportions so keys never stretch tall on mobile
@@ -163,31 +163,28 @@ export class PianoStage {
     this.kbH = Math.max(46, Math.min(Math.round(this.h * 0.27), proportionalKbH));
     this.kbTop = this.h - this.kbH;
 
+    // Give every white and black key an identical, generous falling-note width
+    // centered on the key itself so D/G/A notes are never squeezed thin by neighbor black keys.
+    const uniformNoteW = Math.max(5, bw);
+
     let wi = 0;
     for (let m = MIN_MIDI; m <= MAX_MIDI; m++) {
       const pc = m % 12;
       if (!BLACK_PCS.has(pc)) {
-        const k: KeyRect = { midi: m, black: false, x: wi * ww, w: ww, laneX: wi * ww, laneW: ww };
+        const x = wi * ww;
+        const laneX = x + (ww - uniformNoteW) / 2;
+        const k: KeyRect = { midi: m, black: false, x, w: ww, laneX, laneW: uniformNoteW };
         this.keys.push(k);
         this.keyMap.set(m, k);
         wi++;
       } else {
         const bias = pc === 1 || pc === 6 ? -0.05 : pc === 3 || pc === 10 ? 0.05 : 0;
         const x = wi * ww - bw / 2 + bias * ww;
-        const k: KeyRect = { midi: m, black: true, x, w: bw, laneX: x, laneW: bw };
+        const laneX = x + (bw - uniformNoteW) / 2;
+        const k: KeyRect = { midi: m, black: true, x, w: bw, laneX, laneW: uniformNoteW };
         this.keys.push(k);
         this.keyMap.set(m, k);
       }
-    }
-
-    for (const k of this.keys) {
-      if (k.black) continue;
-      const leftNeighbor = this.keyMap.get(k.midi - 1);
-      const rightNeighbor = this.keyMap.get(k.midi + 1);
-      const leftBound = leftNeighbor && leftNeighbor.black ? leftNeighbor.x + leftNeighbor.w : k.x;
-      const rightBound = rightNeighbor && rightNeighbor.black ? rightNeighbor.x : k.x + k.w;
-      k.laneX = leftBound;
-      k.laneW = Math.max(4, rightBound - leftBound);
     }
   }
 
@@ -506,10 +503,25 @@ export class PianoStage {
     ctx.restore();
 
     // 3. Falling cartoon jelly-bean note capsules + active keys
+    // Collect visible notes first so we render in crisp layers:
+    //   Pass 1: Dashed original-pitch ghosts (for altered notes)
+    //   Pass 2: White-key solid notes
+    //   Pass 3: Black-key solid notes (on top, keeping semitone clusters cleanly legible)
     const active = new Map<number, boolean>();
     if (this.timeline) {
       const notes = this.timeline.notes;
       const winEnd = time + LOOKAHEAD;
+
+      interface VisibleNote {
+        key: KeyRect;
+        origKey: KeyRect | undefined;
+        yTop: number;
+        yBot: number;
+        barH: number;
+        altered: boolean;
+        sounding: boolean;
+      }
+      const visible: VisibleNote[] = [];
 
       for (let i = 0; i < notes.length; i++) {
         const n = notes[i];
@@ -539,58 +551,76 @@ export class PianoStage {
           }
         }
 
-        // Dashed ghost silhouette strictly inside original key's own non-overlapping lane
-        if (altered) {
-          const origKey = this.keyMap.get(n.origPitch);
-          if (origKey) {
-            const gx = origKey.laneX + 1;
-            const gw = Math.max(4, origKey.laneW - 2);
-            ctx.save();
-            ctx.fillStyle = 'rgba(43, 36, 56, 0.07)';
-            ctx.strokeStyle = 'rgba(43, 36, 56, 0.34)';
-            ctx.setLineDash([3, 3]);
-            ctx.lineWidth = 1.25;
-            this.roundRect(ctx, gx, yTop, gw, barH, Math.min(4, gw / 2));
-            ctx.fill();
-            ctx.stroke();
+        visible.push({
+          key,
+          origKey: altered ? this.keyMap.get(n.origPitch) : undefined,
+          yTop,
+          yBot,
+          barH,
+          altered,
+          sounding
+        });
+      }
 
-            const cy = Math.min(kbTop - 4, Math.max(5, yBot - Math.min(9, barH / 2)));
-            ctx.setLineDash([]);
-            ctx.strokeStyle = palette.fill;
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(origKey.laneX + origKey.laneW / 2, cy);
-            ctx.lineTo(key.laneX + key.laneW / 2, cy);
-            ctx.stroke();
-            ctx.restore();
-          }
-        }
-
-        const pad = 0.8;
-        const bx = key.laneX + pad;
-        const bw = Math.max(4.5, key.laneW - pad * 2);
-        const radius = Math.min(5, bw / 2);
-
+      // Pass 1: Dashed original-pitch ghosts + shift connector
+      for (const vn of visible) {
+        if (!vn.altered || !vn.origKey) continue;
+        const gx = vn.origKey.laneX + 0.6;
+        const gw = Math.max(4.5, vn.origKey.laneW - 1.2);
         ctx.save();
-        if (altered) {
-          ctx.fillStyle = sounding ? palette.light : palette.fill;
-          ctx.strokeStyle = INK;
-          ctx.lineWidth = 1.6;
-        } else {
-          ctx.fillStyle = sounding ? '#ffffff' : key.black ? '#675e85' : '#8c84a8';
-          ctx.strokeStyle = INK;
-          ctx.lineWidth = 1.3;
-        }
-        this.roundRect(ctx, bx, yTop, bw, barH, radius);
+        ctx.fillStyle = 'rgba(43, 36, 56, 0.07)';
+        ctx.strokeStyle = 'rgba(43, 36, 56, 0.34)';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.25;
+        this.roundRect(ctx, gx, vn.yTop, gw, vn.barH, Math.min(4.5, gw / 2));
         ctx.fill();
         ctx.stroke();
 
-        if (barH >= 12 && bw >= 6) {
+        const cy = Math.min(kbTop - 4, Math.max(5, vn.yBot - Math.min(9, vn.barH / 2)));
+        ctx.setLineDash([]);
+        ctx.strokeStyle = palette.fill;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(vn.origKey.laneX + vn.origKey.laneW / 2, cy);
+        ctx.lineTo(vn.key.laneX + vn.key.laneW / 2, cy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Pass 2 & 3: Solid notes (white keys first, black keys on top)
+      const drawNoteBar = (vn: VisibleNote) => {
+        const pad = 0.6;
+        const bx = vn.key.laneX + pad;
+        const bw = Math.max(4.5, vn.key.laneW - pad * 2);
+        const radius = Math.min(5, bw / 2);
+
+        ctx.save();
+        if (vn.altered) {
+          ctx.fillStyle = vn.sounding ? palette.light : palette.fill;
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.6;
+        } else {
+          ctx.fillStyle = vn.sounding ? '#ffffff' : vn.key.black ? '#675e85' : '#8c84a8';
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.3;
+        }
+        this.roundRect(ctx, bx, vn.yTop, bw, vn.barH, radius);
+        ctx.fill();
+        ctx.stroke();
+
+        if (vn.barH >= 12 && bw >= 6) {
           ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-          this.roundRect(ctx, bx + 1.8, yTop + 2.2, Math.max(2, bw * 0.28), Math.min(8, barH - 5), 2);
+          this.roundRect(ctx, bx + 1.8, vn.yTop + 2.2, Math.max(2, bw * 0.28), Math.min(8, vn.barH - 5), 2);
           ctx.fill();
         }
         ctx.restore();
+      };
+
+      for (const vn of visible) {
+        if (!vn.key.black) drawNoteBar(vn);
+      }
+      for (const vn of visible) {
+        if (vn.key.black) drawNoteBar(vn);
       }
     }
 

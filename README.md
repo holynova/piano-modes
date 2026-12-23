@@ -6,11 +6,11 @@
   <strong><a href="https://piano-modes.xiaosang.cc/">Open Live Demo</a></strong> ·
   <a href="https://github.com/holynova/piano-modes">GitHub</a> ·
   <a href="./README.zh-CN.md">中文说明</a> ·
-  <code>v1.3.1</code>
+  <code>v1.4.0</code>
 </p>
 
 > **Flip familiar piano classics seamlessly between Major and Minor.**
-> Pick from 32 well-known piano pieces (96 Yamaha C5 grand piano tracks, including 24 authentic master concert recordings) and hear happy melodies turn rainy and melancholic—or dark minor masterpieces turn radiant—in real time.
+> Pick from 30 household-name melodies—Chinese folk favorites, viral game/festive tunes, and iconic classical hits (90 Yamaha C5 grand piano tracks)—and hear sunny tunes turn rainy and melancholic, or dark minor hits turn radiant, in real time.
 
 ## Watch *Happy Birthday* Auto-Morph (Inline with Sound)
 
@@ -37,13 +37,14 @@ https://github.com/user-attachments/assets/aa7c1009-4d1c-42a5-a755-1959c2fa7de8
 - **Exact Key-Lane Alignment**: Dashed ghost bars show each note's original pitch beside the flattened key, popping cartoon faces, raindrops, clouds, and moons on altered strikes.
 - **Bilingual UI (EN / 中文) & Share Card**: Auto-detects browser language with one-click `EN / 中` switching; open the `Scale` chip to audition degrees (`♭3 · ♭6 · ♭7`), or export a localized 1080×1360 cartoon PNG share card with QR code.
 
-## 32 Built-In Pieces (96 Yamaha C5 Tracks)
+## 30 Built-In Household-Name Pieces (90 Yamaha C5 Tracks)
 
 | Category | Pieces | Modes Included |
 | --- | --- | --- |
-| **Everyday & Pop Classics (8)** | *Happy Birthday*, *Twinkle Twinkle*, *Frère Jacques* (Mahler funeral march), *Jingle Bells*, *Wedding March*, *Super Mario Bros.*, *Ode to Joy*, *Canon in D* | Major · Natural Minor · Harmonic Minor |
-| **Master Concert Recordings — Major → Minor (13)** | *Bach Prelude in C* (MAESTRO), *Clair de Lune* (Richter), *Pathétique Adagio* (Ashkenazy), *Raindrop Prelude* (Sokolov), *Chopin Tristesse* (Richter), *Schubert Impromptu Op.90* (MAESTRO), *Farewell Waltz* (Arrau), *Un Sospiro* (MAESTRO), *Chopin Nocturne Op.9 No.2 & Op.27 No.2* (MAESTRO), *Heroic Polonaise* (Ashkenazy), *Träumerei* (Horowitz), *A Maiden's Prayer* | Major · Natural Minor · Harmonic Minor |
-| **Master Concert Recordings — Minor → Major (11)** | *Für Elise* (Kempff), *Moonlight Sonata I* (Kissin), *Turkish March* (Arrau), *Nocturne in C# Minor* (Pletnev), *Waltz Op.64 No.2* (Ashkenazy), *June: Barcarolle* (Lugansky), *Prelude Op.28 No.4* (Arrau), *Revolutionary Etude* (Arrau), *La Campanella* (MAESTRO), *Rachmaninoff Prelude Op.3 No.2* (Lugansky), *Chopin Ballade No.1* (Michelangeli) | Original Minor · Parallel Major · Phrygian |
+| **Everyday & Contrast Kings (6)** | *Happy Birthday*, *Twinkle Twinkle*, *Frère Jacques*, *Happy New Year*, *Wedding March*, *Funeral March* (ATEPP) | Major ↔ Minor |
+| **Chinese Classics & Folk Favorites (5)** | *Jasmine Flower*, *Farewell (Songbie)*, *Colorful Clouds*, *Kangding Love Song*, *Auld Lang Syne* | Major ↔ Minor |
+| **Games, Memes & Festive Marches (6)** | *Super Mario Bros.*, *Tetris (Korobeiniki)*, *Ievan Polkka*, *Jingle Bells*, *Ode to Joy*, *Radetzky March* | Major ↔ Minor |
+| **Iconic Classical Hits (13)** | *Für Elise*, *Canon in D*, *Turkish March*, *Hungarian Dance No.5*, *Mountain King*, *Carmen Overture*, *Greensleeves*, *A Maiden's Prayer*, *Nocturne Op.9*, *Träumerei*, *Moonlight Sonata I*, *June: Barcarolle*, *La Campanella* | Major · Natural/Harmonic Minor / Phrygian |
 
 ## Local Development
 

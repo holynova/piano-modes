@@ -234,12 +234,12 @@
     ]
   },
   {
-    "id": "jingle",
-    "title": "铃儿响叮当",
+    "id": "new_year",
+    "title": "新年好呀",
     "direction": "major-to-minor",
     "tonicPc": 0,
-    "duration": 39.558,
-    "dataUrl": "data/jingle.json",
+    "duration": 36.638,
+    "dataUrl": "data/new_year.json",
     "modes": [
       {
         "id": "major",
@@ -256,7 +256,7 @@
           "B"
         ],
         "changedDegrees": [],
-        "audio": "audio/jingle_major.m4a",
+        "audio": "audio/new_year_major.m4a",
         "shiftMap": {}
       },
       {
@@ -278,7 +278,7 @@
           5,
           6
         ],
-        "audio": "audio/jingle_natural_minor.m4a",
+        "audio": "audio/new_year_natural_minor.m4a",
         "shiftMap": {
           "4": -1,
           "9": -1,
@@ -303,7 +303,7 @@
           2,
           5
         ],
-        "audio": "audio/jingle_harmonic_minor.m4a",
+        "audio": "audio/new_year_harmonic_minor.m4a",
         "shiftMap": {
           "4": -1,
           "9": -1
@@ -390,6 +390,474 @@
     ]
   },
   {
+    "id": "funeral",
+    "title": "葬礼进行曲",
+    "direction": "minor-to-major",
+    "tonicPc": 10,
+    "duration": 63.323,
+    "dataUrl": "data/funeral.json",
+    "modes": [
+      {
+        "id": "minor",
+        "name": "B♭ 小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
+        "scalePitches": [
+          "B♭",
+          "C",
+          "D♭",
+          "E♭",
+          "F",
+          "G♭",
+          "A♭/A"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/funeral_minor.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "major",
+        "name": "B♭ 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "B♭",
+          "C",
+          "D",
+          "E♭",
+          "F",
+          "G",
+          "A"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/funeral_major.m4a",
+        "shiftMap": {
+          "3": 1,
+          "8": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": "phrygian",
+        "name": "B♭ 弗里吉亚",
+        "theme": "harmonic",
+        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "B♭",
+          "B",
+          "D♭",
+          "E♭",
+          "F",
+          "G♭",
+          "A♭"
+        ],
+        "changedDegrees": [
+          1,
+          6
+        ],
+        "audio": "audio/funeral_phrygian.m4a",
+        "shiftMap": {
+          "2": -1,
+          "11": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "jasmine",
+    "title": "茉莉花",
+    "direction": "major-to-minor",
+    "tonicPc": 2,
+    "duration": 55.031,
+    "dataUrl": "data/jasmine.json",
+    "modes": [
+      {
+        "id": "major",
+        "name": "D 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "D",
+          "E",
+          "F#",
+          "G",
+          "A",
+          "B",
+          "C#"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/jasmine_major.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "natural_minor",
+        "name": "D 自然小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "D",
+          "E",
+          "F",
+          "G",
+          "A",
+          "B♭",
+          "C"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/jasmine_natural_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1,
+          "11": -1
+        }
+      },
+      {
+        "id": "harmonic_minor",
+        "name": "D 和声小调",
+        "theme": "harmonic",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+        "scalePitches": [
+          "D",
+          "E",
+          "F",
+          "G",
+          "A",
+          "B♭",
+          "C#"
+        ],
+        "changedDegrees": [
+          2,
+          5
+        ],
+        "audio": "audio/jasmine_harmonic_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "farewell_cn",
+    "title": "送别（长亭外）",
+    "direction": "major-to-minor",
+    "tonicPc": 0,
+    "duration": 61.225,
+    "dataUrl": "data/farewell_cn.json",
+    "modes": [
+      {
+        "id": "major",
+        "name": "C 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "A",
+          "B"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/farewell_cn_major.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "natural_minor",
+        "name": "C 自然小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "C",
+          "D",
+          "E♭",
+          "F",
+          "G",
+          "A♭",
+          "B♭"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/farewell_cn_natural_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1,
+          "11": -1
+        }
+      },
+      {
+        "id": "harmonic_minor",
+        "name": "C 和声小调",
+        "theme": "harmonic",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+        "scalePitches": [
+          "C",
+          "D",
+          "E♭",
+          "F",
+          "G",
+          "A♭",
+          "B"
+        ],
+        "changedDegrees": [
+          2,
+          5
+        ],
+        "audio": "audio/farewell_cn_harmonic_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "colorful_clouds",
+    "title": "彩云追月",
+    "direction": "major-to-minor",
+    "tonicPc": 0,
+    "duration": 57.464,
+    "dataUrl": "data/colorful_clouds.json",
+    "modes": [
+      {
+        "id": "major",
+        "name": "C 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "A",
+          "B"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/colorful_clouds_major.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "natural_minor",
+        "name": "C 自然小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "C",
+          "D",
+          "E♭",
+          "F",
+          "G",
+          "A♭",
+          "B♭"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/colorful_clouds_natural_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1,
+          "11": -1
+        }
+      },
+      {
+        "id": "harmonic_minor",
+        "name": "C 和声小调",
+        "theme": "harmonic",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+        "scalePitches": [
+          "C",
+          "D",
+          "E♭",
+          "F",
+          "G",
+          "A♭",
+          "B"
+        ],
+        "changedDegrees": [
+          2,
+          5
+        ],
+        "audio": "audio/colorful_clouds_harmonic_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "kangding",
+    "title": "康定情歌",
+    "direction": "minor-to-major",
+    "tonicPc": 2,
+    "duration": 39.782,
+    "dataUrl": "data/kangding.json",
+    "modes": [
+      {
+        "id": "minor",
+        "name": "D 小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
+        "scalePitches": [
+          "D",
+          "E",
+          "F",
+          "G",
+          "A",
+          "B♭",
+          "C/C#"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/kangding_minor.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "major",
+        "name": "D 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "D",
+          "E",
+          "F#",
+          "G",
+          "A",
+          "B",
+          "C#"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/kangding_major.m4a",
+        "shiftMap": {
+          "3": 1,
+          "8": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": "phrygian",
+        "name": "D 弗里吉亚",
+        "theme": "harmonic",
+        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "D",
+          "E♭",
+          "F",
+          "G",
+          "A",
+          "B♭",
+          "C"
+        ],
+        "changedDegrees": [
+          1,
+          6
+        ],
+        "audio": "audio/kangding_phrygian.m4a",
+        "shiftMap": {
+          "2": -1,
+          "11": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "auld_lang_syne",
+    "title": "友谊地久天长",
+    "direction": "major-to-minor",
+    "tonicPc": 5,
+    "duration": 48.02,
+    "dataUrl": "data/auld_lang_syne.json",
+    "modes": [
+      {
+        "id": "major",
+        "name": "F 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "F",
+          "G",
+          "A",
+          "B♭",
+          "C",
+          "D",
+          "E"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/auld_lang_syne_major.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "natural_minor",
+        "name": "F 自然小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "F",
+          "G",
+          "A♭",
+          "B♭",
+          "C",
+          "D♭",
+          "E♭"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/auld_lang_syne_natural_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1,
+          "11": -1
+        }
+      },
+      {
+        "id": "harmonic_minor",
+        "name": "F 和声小调",
+        "theme": "harmonic",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+        "scalePitches": [
+          "F",
+          "G",
+          "A♭",
+          "B♭",
+          "C",
+          "D♭",
+          "E"
+        ],
+        "changedDegrees": [
+          2,
+          5
+        ],
+        "audio": "audio/auld_lang_syne_harmonic_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1
+        }
+      }
+    ]
+  },
+  {
     "id": "mario",
     "title": "超级马里奥",
     "direction": "major-to-minor",
@@ -468,6 +936,240 @@
     ]
   },
   {
+    "id": "tetris",
+    "title": "俄罗斯方块",
+    "direction": "minor-to-major",
+    "tonicPc": 4,
+    "duration": 48.32,
+    "dataUrl": "data/tetris.json",
+    "modes": [
+      {
+        "id": "minor",
+        "name": "E 小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
+        "scalePitches": [
+          "E",
+          "F#",
+          "G",
+          "A",
+          "B",
+          "C",
+          "D/D#"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/tetris_minor.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "major",
+        "name": "E 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "E",
+          "F#",
+          "G#",
+          "A",
+          "B",
+          "C#",
+          "D#"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/tetris_major.m4a",
+        "shiftMap": {
+          "3": 1,
+          "8": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": "phrygian",
+        "name": "E 弗里吉亚",
+        "theme": "harmonic",
+        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "E",
+          "F",
+          "G",
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "changedDegrees": [
+          1,
+          6
+        ],
+        "audio": "audio/tetris_phrygian.m4a",
+        "shiftMap": {
+          "2": -1,
+          "11": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "ievan_polkka",
+    "title": "甩葱歌",
+    "direction": "minor-to-major",
+    "tonicPc": 11,
+    "duration": 33.178,
+    "dataUrl": "data/ievan_polkka.json",
+    "modes": [
+      {
+        "id": "minor",
+        "name": "B 小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
+        "scalePitches": [
+          "B",
+          "C#",
+          "D",
+          "E",
+          "F#",
+          "G",
+          "A/A#"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/ievan_polkka_minor.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "major",
+        "name": "B 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "B",
+          "C#",
+          "D#",
+          "E",
+          "F#",
+          "G#",
+          "A#"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/ievan_polkka_major.m4a",
+        "shiftMap": {
+          "3": 1,
+          "8": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": "phrygian",
+        "name": "B 弗里吉亚",
+        "theme": "harmonic",
+        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "B",
+          "C",
+          "D",
+          "E",
+          "F#",
+          "G",
+          "A"
+        ],
+        "changedDegrees": [
+          1,
+          6
+        ],
+        "audio": "audio/ievan_polkka_phrygian.m4a",
+        "shiftMap": {
+          "2": -1,
+          "11": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "jingle",
+    "title": "铃儿响叮当",
+    "direction": "major-to-minor",
+    "tonicPc": 0,
+    "duration": 39.558,
+    "dataUrl": "data/jingle.json",
+    "modes": [
+      {
+        "id": "major",
+        "name": "C 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "A",
+          "B"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/jingle_major.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "natural_minor",
+        "name": "C 自然小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "C",
+          "D",
+          "E♭",
+          "F",
+          "G",
+          "A♭",
+          "B♭"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/jingle_natural_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1,
+          "11": -1
+        }
+      },
+      {
+        "id": "harmonic_minor",
+        "name": "C 和声小调",
+        "theme": "harmonic",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+        "scalePitches": [
+          "C",
+          "D",
+          "E♭",
+          "F",
+          "G",
+          "A♭",
+          "B"
+        ],
+        "changedDegrees": [
+          2,
+          5
+        ],
+        "audio": "audio/jingle_harmonic_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1
+        }
+      }
+    ]
+  },
+  {
     "id": "ode",
     "title": "欢乐颂",
     "direction": "major-to-minor",
@@ -538,6 +1240,708 @@
           5
         ],
         "audio": "audio/ode_harmonic_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "radetzky",
+    "title": "拉德茨基进行曲",
+    "direction": "major-to-minor",
+    "tonicPc": 2,
+    "duration": 44.136,
+    "dataUrl": "data/radetzky.json",
+    "modes": [
+      {
+        "id": "major",
+        "name": "D 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "D",
+          "E",
+          "F#",
+          "G",
+          "A",
+          "B",
+          "C#"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/radetzky_major.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "natural_minor",
+        "name": "D 自然小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "D",
+          "E",
+          "F",
+          "G",
+          "A",
+          "B♭",
+          "C"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/radetzky_natural_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1,
+          "11": -1
+        }
+      },
+      {
+        "id": "harmonic_minor",
+        "name": "D 和声小调",
+        "theme": "harmonic",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+        "scalePitches": [
+          "D",
+          "E",
+          "F",
+          "G",
+          "A",
+          "B♭",
+          "C#"
+        ],
+        "changedDegrees": [
+          2,
+          5
+        ],
+        "audio": "audio/radetzky_harmonic_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "elise",
+    "title": "致爱丽丝",
+    "direction": "minor-to-major",
+    "tonicPc": 9,
+    "duration": 68.472,
+    "dataUrl": "data/elise.json",
+    "modes": [
+      {
+        "id": "minor",
+        "name": "A 小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
+        "scalePitches": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G/G#"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/elise_minor.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "major",
+        "name": "A 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "A",
+          "B",
+          "C#",
+          "D",
+          "E",
+          "F#",
+          "G#"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/elise_major.m4a",
+        "shiftMap": {
+          "3": 1,
+          "8": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": "phrygian",
+        "name": "A 弗里吉亚",
+        "theme": "harmonic",
+        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "A",
+          "B♭",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "changedDegrees": [
+          1,
+          6
+        ],
+        "audio": "audio/elise_phrygian.m4a",
+        "shiftMap": {
+          "2": -1,
+          "11": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "canon",
+    "title": "D 大调卡农",
+    "direction": "major-to-minor",
+    "tonicPc": 2,
+    "duration": 63.16,
+    "dataUrl": "data/canon.json",
+    "modes": [
+      {
+        "id": "major",
+        "name": "D 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "D",
+          "E",
+          "F#",
+          "G",
+          "A",
+          "B",
+          "C#"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/canon_major.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "natural_minor",
+        "name": "D 自然小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "D",
+          "E",
+          "F",
+          "G",
+          "A",
+          "B♭",
+          "C"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/canon_natural_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1,
+          "11": -1
+        }
+      },
+      {
+        "id": "harmonic_minor",
+        "name": "D 和声小调",
+        "theme": "harmonic",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+        "scalePitches": [
+          "D",
+          "E",
+          "F",
+          "G",
+          "A",
+          "B♭",
+          "C#"
+        ],
+        "changedDegrees": [
+          2,
+          5
+        ],
+        "audio": "audio/canon_harmonic_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "turca",
+    "title": "土耳其进行曲",
+    "direction": "minor-to-major",
+    "tonicPc": 9,
+    "duration": 61.306,
+    "dataUrl": "data/turca.json",
+    "modes": [
+      {
+        "id": "minor",
+        "name": "A 小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
+        "scalePitches": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G/G#"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/turca_minor.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "major",
+        "name": "A 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "A",
+          "B",
+          "C#",
+          "D",
+          "E",
+          "F#",
+          "G#"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/turca_major.m4a",
+        "shiftMap": {
+          "3": 1,
+          "8": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": "phrygian",
+        "name": "A 弗里吉亚",
+        "theme": "harmonic",
+        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "A",
+          "B♭",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "changedDegrees": [
+          1,
+          6
+        ],
+        "audio": "audio/turca_phrygian.m4a",
+        "shiftMap": {
+          "2": -1,
+          "11": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "hungarian5",
+    "title": "匈牙利舞曲第五号",
+    "direction": "minor-to-major",
+    "tonicPc": 7,
+    "duration": 69.657,
+    "dataUrl": "data/hungarian5.json",
+    "modes": [
+      {
+        "id": "minor",
+        "name": "G 小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
+        "scalePitches": [
+          "G",
+          "A",
+          "B♭",
+          "C",
+          "D",
+          "E♭",
+          "F/F#"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/hungarian5_minor.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "major",
+        "name": "G 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "G",
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F#"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/hungarian5_major.m4a",
+        "shiftMap": {
+          "3": 1,
+          "8": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": "phrygian",
+        "name": "G 弗里吉亚",
+        "theme": "harmonic",
+        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "G",
+          "A♭",
+          "B♭",
+          "C",
+          "D",
+          "E♭",
+          "F"
+        ],
+        "changedDegrees": [
+          1,
+          6
+        ],
+        "audio": "audio/hungarian5_phrygian.m4a",
+        "shiftMap": {
+          "2": -1,
+          "11": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "mountain_king",
+    "title": "山魔王的宫殿",
+    "direction": "minor-to-major",
+    "tonicPc": 11,
+    "duration": 66.984,
+    "dataUrl": "data/mountain_king.json",
+    "modes": [
+      {
+        "id": "minor",
+        "name": "B 小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
+        "scalePitches": [
+          "B",
+          "C#",
+          "D",
+          "E",
+          "F#",
+          "G",
+          "A/A#"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/mountain_king_minor.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "major",
+        "name": "B 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "B",
+          "C#",
+          "D#",
+          "E",
+          "F#",
+          "G#",
+          "A#"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/mountain_king_major.m4a",
+        "shiftMap": {
+          "3": 1,
+          "8": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": "phrygian",
+        "name": "B 弗里吉亚",
+        "theme": "harmonic",
+        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "B",
+          "C",
+          "D",
+          "E",
+          "F#",
+          "G",
+          "A"
+        ],
+        "changedDegrees": [
+          1,
+          6
+        ],
+        "audio": "audio/mountain_king_phrygian.m4a",
+        "shiftMap": {
+          "2": -1,
+          "11": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "carmen",
+    "title": "卡门序曲",
+    "direction": "major-to-minor",
+    "tonicPc": 9,
+    "duration": 55.211,
+    "dataUrl": "data/carmen.json",
+    "modes": [
+      {
+        "id": "major",
+        "name": "A 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "A",
+          "B",
+          "C#",
+          "D",
+          "E",
+          "F#",
+          "G#"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/carmen_major.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "natural_minor",
+        "name": "A 自然小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/carmen_natural_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1,
+          "11": -1
+        }
+      },
+      {
+        "id": "harmonic_minor",
+        "name": "A 和声小调",
+        "theme": "harmonic",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+        "scalePitches": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G#"
+        ],
+        "changedDegrees": [
+          2,
+          5
+        ],
+        "audio": "audio/carmen_harmonic_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "greensleeves",
+    "title": "绿袖子",
+    "direction": "minor-to-major",
+    "tonicPc": 9,
+    "duration": 43.002,
+    "dataUrl": "data/greensleeves.json",
+    "modes": [
+      {
+        "id": "minor",
+        "name": "A 小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
+        "scalePitches": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G/G#"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/greensleeves_minor.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "major",
+        "name": "A 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "A",
+          "B",
+          "C#",
+          "D",
+          "E",
+          "F#",
+          "G#"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/greensleeves_major.m4a",
+        "shiftMap": {
+          "3": 1,
+          "8": 1,
+          "10": 1
+        }
+      },
+      {
+        "id": "phrygian",
+        "name": "A 弗里吉亚",
+        "theme": "harmonic",
+        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "A",
+          "B♭",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "changedDegrees": [
+          1,
+          6
+        ],
+        "audio": "audio/greensleeves_phrygian.m4a",
+        "shiftMap": {
+          "2": -1,
+          "11": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "prayer",
+    "title": "少女的祈祷",
+    "direction": "major-to-minor",
+    "tonicPc": 3,
+    "duration": 90.8,
+    "dataUrl": "data/prayer.json",
+    "modes": [
+      {
+        "id": "major",
+        "name": "E♭ 大调",
+        "theme": "major",
+        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
+        "scalePitches": [
+          "E♭",
+          "F",
+          "G",
+          "A♭",
+          "B♭",
+          "C",
+          "D"
+        ],
+        "changedDegrees": [],
+        "audio": "audio/prayer_major.m4a",
+        "shiftMap": {}
+      },
+      {
+        "id": "natural_minor",
+        "name": "E♭ 自然小调",
+        "theme": "minor",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
+        "scalePitches": [
+          "E♭",
+          "F",
+          "G♭",
+          "A♭",
+          "B♭",
+          "B",
+          "D♭"
+        ],
+        "changedDegrees": [
+          2,
+          5,
+          6
+        ],
+        "audio": "audio/prayer_natural_minor.m4a",
+        "shiftMap": {
+          "4": -1,
+          "9": -1,
+          "11": -1
+        }
+      },
+      {
+        "id": "harmonic_minor",
+        "name": "E♭ 和声小调",
+        "theme": "harmonic",
+        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
+        "scalePitches": [
+          "E♭",
+          "F",
+          "G♭",
+          "A♭",
+          "B♭",
+          "B",
+          "D"
+        ],
+        "changedDegrees": [
+          2,
+          5
+        ],
+        "audio": "audio/prayer_harmonic_minor.m4a",
         "shiftMap": {
           "4": -1,
           "9": -1
@@ -702,1020 +2106,6 @@
     ]
   },
   {
-    "id": "prayer",
-    "title": "少女的祈祷",
-    "direction": "major-to-minor",
-    "tonicPc": 3,
-    "duration": 90.8,
-    "dataUrl": "data/prayer.json",
-    "modes": [
-      {
-        "id": "major",
-        "name": "E♭ 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "E♭",
-          "F",
-          "G",
-          "A♭",
-          "B♭",
-          "C",
-          "D"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/prayer_major.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "natural_minor",
-        "name": "E♭ 自然小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "E♭",
-          "F",
-          "G♭",
-          "A♭",
-          "B♭",
-          "B",
-          "D♭"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/prayer_natural_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1,
-          "11": -1
-        }
-      },
-      {
-        "id": "harmonic_minor",
-        "name": "E♭ 和声小调",
-        "theme": "harmonic",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-        "scalePitches": [
-          "E♭",
-          "F",
-          "G♭",
-          "A♭",
-          "B♭",
-          "B",
-          "D"
-        ],
-        "changedDegrees": [
-          2,
-          5
-        ],
-        "audio": "audio/prayer_harmonic_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "canon",
-    "title": "D 大调卡农",
-    "direction": "major-to-minor",
-    "tonicPc": 2,
-    "duration": 63.16,
-    "dataUrl": "data/canon.json",
-    "modes": [
-      {
-        "id": "major",
-        "name": "D 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "D",
-          "E",
-          "F#",
-          "G",
-          "A",
-          "B",
-          "C#"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/canon_major.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "natural_minor",
-        "name": "D 自然小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "D",
-          "E",
-          "F",
-          "G",
-          "A",
-          "B♭",
-          "C"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/canon_natural_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1,
-          "11": -1
-        }
-      },
-      {
-        "id": "harmonic_minor",
-        "name": "D 和声小调",
-        "theme": "harmonic",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-        "scalePitches": [
-          "D",
-          "E",
-          "F",
-          "G",
-          "A",
-          "B♭",
-          "C#"
-        ],
-        "changedDegrees": [
-          2,
-          5
-        ],
-        "audio": "audio/canon_harmonic_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "elise",
-    "title": "致爱丽丝",
-    "direction": "minor-to-major",
-    "tonicPc": 9,
-    "duration": 68.472,
-    "dataUrl": "data/elise.json",
-    "modes": [
-      {
-        "id": "minor",
-        "name": "A 小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
-        "scalePitches": [
-          "A",
-          "B",
-          "C",
-          "D",
-          "E",
-          "F",
-          "G/G#"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/elise_minor.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "major",
-        "name": "A 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "A",
-          "B",
-          "C#",
-          "D",
-          "E",
-          "F#",
-          "G#"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/elise_major.m4a",
-        "shiftMap": {
-          "3": 1,
-          "8": 1,
-          "10": 1
-        }
-      },
-      {
-        "id": "phrygian",
-        "name": "A 弗里吉亚",
-        "theme": "harmonic",
-        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "A",
-          "B♭",
-          "C",
-          "D",
-          "E",
-          "F",
-          "G"
-        ],
-        "changedDegrees": [
-          1,
-          6
-        ],
-        "audio": "audio/elise_phrygian.m4a",
-        "shiftMap": {
-          "2": -1,
-          "11": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "bwv846",
-    "title": "巴赫 C 大调前奏曲",
-    "direction": "major-to-minor",
-    "tonicPc": 0,
-    "duration": 59.873,
-    "dataUrl": "data/bwv846.json",
-    "modes": [
-      {
-        "id": "major",
-        "name": "C 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "C",
-          "D",
-          "E",
-          "F",
-          "G",
-          "A",
-          "B"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/bwv846_major.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "natural_minor",
-        "name": "C 自然小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "C",
-          "D",
-          "E♭",
-          "F",
-          "G",
-          "A♭",
-          "B♭"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/bwv846_natural_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1,
-          "11": -1
-        }
-      },
-      {
-        "id": "harmonic_minor",
-        "name": "C 和声小调",
-        "theme": "harmonic",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-        "scalePitches": [
-          "C",
-          "D",
-          "E♭",
-          "F",
-          "G",
-          "A♭",
-          "B"
-        ],
-        "changedDegrees": [
-          2,
-          5
-        ],
-        "audio": "audio/bwv846_harmonic_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "clair",
-    "title": "德彪西月光",
-    "direction": "major-to-minor",
-    "tonicPc": 1,
-    "duration": 68.636,
-    "dataUrl": "data/clair.json",
-    "modes": [
-      {
-        "id": "major",
-        "name": "D♭ 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "D♭",
-          "E♭",
-          "F",
-          "G♭",
-          "A♭",
-          "B♭",
-          "C"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/clair_major.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "natural_minor",
-        "name": "D♭ 自然小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "D♭",
-          "E♭",
-          "E",
-          "G♭",
-          "A♭",
-          "A",
-          "B"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/clair_natural_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1,
-          "11": -1
-        }
-      },
-      {
-        "id": "harmonic_minor",
-        "name": "D♭ 和声小调",
-        "theme": "harmonic",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-        "scalePitches": [
-          "D♭",
-          "E♭",
-          "E",
-          "G♭",
-          "A♭",
-          "A",
-          "C"
-        ],
-        "changedDegrees": [
-          2,
-          5
-        ],
-        "audio": "audio/clair_harmonic_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "pathetique2",
-    "title": "悲怆奏鸣曲慢板",
-    "direction": "major-to-minor",
-    "tonicPc": 8,
-    "duration": 60.717,
-    "dataUrl": "data/pathetique2.json",
-    "modes": [
-      {
-        "id": "major",
-        "name": "A♭ 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "A♭",
-          "B♭",
-          "C",
-          "D♭",
-          "E♭",
-          "F",
-          "G"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/pathetique2_major.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "natural_minor",
-        "name": "A♭ 自然小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "A♭",
-          "B♭",
-          "B",
-          "D♭",
-          "E♭",
-          "E",
-          "G♭"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/pathetique2_natural_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1,
-          "11": -1
-        }
-      },
-      {
-        "id": "harmonic_minor",
-        "name": "A♭ 和声小调",
-        "theme": "harmonic",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-        "scalePitches": [
-          "A♭",
-          "B♭",
-          "B",
-          "D♭",
-          "E♭",
-          "E",
-          "G"
-        ],
-        "changedDegrees": [
-          2,
-          5
-        ],
-        "audio": "audio/pathetique2_harmonic_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "raindrop",
-    "title": "肖邦雨滴前奏曲",
-    "direction": "major-to-minor",
-    "tonicPc": 1,
-    "duration": 68.437,
-    "dataUrl": "data/raindrop.json",
-    "modes": [
-      {
-        "id": "major",
-        "name": "D♭ 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "D♭",
-          "E♭",
-          "F",
-          "G♭",
-          "A♭",
-          "B♭",
-          "C"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/raindrop_major.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "natural_minor",
-        "name": "D♭ 自然小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "D♭",
-          "E♭",
-          "E",
-          "G♭",
-          "A♭",
-          "A",
-          "B"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/raindrop_natural_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1,
-          "11": -1
-        }
-      },
-      {
-        "id": "harmonic_minor",
-        "name": "D♭ 和声小调",
-        "theme": "harmonic",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-        "scalePitches": [
-          "D♭",
-          "E♭",
-          "E",
-          "G♭",
-          "A♭",
-          "A",
-          "C"
-        ],
-        "changedDegrees": [
-          2,
-          5
-        ],
-        "audio": "audio/raindrop_harmonic_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "tristesse",
-    "title": "肖邦离别曲",
-    "direction": "major-to-minor",
-    "tonicPc": 4,
-    "duration": 60.709,
-    "dataUrl": "data/tristesse.json",
-    "modes": [
-      {
-        "id": "major",
-        "name": "E 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "E",
-          "F#",
-          "G#",
-          "A",
-          "B",
-          "C#",
-          "D#"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/tristesse_major.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "natural_minor",
-        "name": "E 自然小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "E",
-          "F#",
-          "G",
-          "A",
-          "B",
-          "C",
-          "D"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/tristesse_natural_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1,
-          "11": -1
-        }
-      },
-      {
-        "id": "harmonic_minor",
-        "name": "E 和声小调",
-        "theme": "harmonic",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-        "scalePitches": [
-          "E",
-          "F#",
-          "G",
-          "A",
-          "B",
-          "C",
-          "D#"
-        ],
-        "changedDegrees": [
-          2,
-          5
-        ],
-        "audio": "audio/tristesse_harmonic_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "impromptu90",
-    "title": "舒伯特即兴曲",
-    "direction": "major-to-minor",
-    "tonicPc": 6,
-    "duration": 69.053,
-    "dataUrl": "data/impromptu90.json",
-    "modes": [
-      {
-        "id": "major",
-        "name": "G♭ 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "G♭",
-          "A♭",
-          "B♭",
-          "B",
-          "D♭",
-          "E♭",
-          "F"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/impromptu90_major.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "natural_minor",
-        "name": "G♭ 自然小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "G♭",
-          "A♭",
-          "A",
-          "B",
-          "D♭",
-          "D",
-          "E"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/impromptu90_natural_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1,
-          "11": -1
-        }
-      },
-      {
-        "id": "harmonic_minor",
-        "name": "G♭ 和声小调",
-        "theme": "harmonic",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-        "scalePitches": [
-          "G♭",
-          "A♭",
-          "A",
-          "B",
-          "D♭",
-          "D",
-          "F"
-        ],
-        "changedDegrees": [
-          2,
-          5
-        ],
-        "audio": "audio/impromptu90_harmonic_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "farewell",
-    "title": "肖邦告别圆舞曲",
-    "direction": "major-to-minor",
-    "tonicPc": 8,
-    "duration": 61.953,
-    "dataUrl": "data/farewell.json",
-    "modes": [
-      {
-        "id": "major",
-        "name": "A♭ 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "A♭",
-          "B♭",
-          "C",
-          "D♭",
-          "E♭",
-          "F",
-          "G"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/farewell_major.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "natural_minor",
-        "name": "A♭ 自然小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "A♭",
-          "B♭",
-          "B",
-          "D♭",
-          "E♭",
-          "E",
-          "G♭"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/farewell_natural_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1,
-          "11": -1
-        }
-      },
-      {
-        "id": "harmonic_minor",
-        "name": "A♭ 和声小调",
-        "theme": "harmonic",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-        "scalePitches": [
-          "A♭",
-          "B♭",
-          "B",
-          "D♭",
-          "E♭",
-          "E",
-          "G"
-        ],
-        "changedDegrees": [
-          2,
-          5
-        ],
-        "audio": "audio/farewell_harmonic_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "sospiro",
-    "title": "李斯特叹息",
-    "direction": "major-to-minor",
-    "tonicPc": 1,
-    "duration": 67.422,
-    "dataUrl": "data/sospiro.json",
-    "modes": [
-      {
-        "id": "major",
-        "name": "D♭ 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "D♭",
-          "E♭",
-          "F",
-          "G♭",
-          "A♭",
-          "B♭",
-          "C"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/sospiro_major.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "natural_minor",
-        "name": "D♭ 自然小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "D♭",
-          "E♭",
-          "E",
-          "G♭",
-          "A♭",
-          "A",
-          "B"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/sospiro_natural_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1,
-          "11": -1
-        }
-      },
-      {
-        "id": "harmonic_minor",
-        "name": "D♭ 和声小调",
-        "theme": "harmonic",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-        "scalePitches": [
-          "D♭",
-          "E♭",
-          "E",
-          "G♭",
-          "A♭",
-          "A",
-          "C"
-        ],
-        "changedDegrees": [
-          2,
-          5
-        ],
-        "audio": "audio/sospiro_harmonic_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "nocturne27",
-    "title": "肖邦降D夜曲",
-    "direction": "major-to-minor",
-    "tonicPc": 1,
-    "duration": 60.963,
-    "dataUrl": "data/nocturne27.json",
-    "modes": [
-      {
-        "id": "major",
-        "name": "D♭ 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "D♭",
-          "E♭",
-          "F",
-          "G♭",
-          "A♭",
-          "B♭",
-          "C"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/nocturne27_major.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "natural_minor",
-        "name": "D♭ 自然小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "D♭",
-          "E♭",
-          "E",
-          "G♭",
-          "A♭",
-          "A",
-          "B"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/nocturne27_natural_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1,
-          "11": -1
-        }
-      },
-      {
-        "id": "harmonic_minor",
-        "name": "D♭ 和声小调",
-        "theme": "harmonic",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-        "scalePitches": [
-          "D♭",
-          "E♭",
-          "E",
-          "G♭",
-          "A♭",
-          "A",
-          "C"
-        ],
-        "changedDegrees": [
-          2,
-          5
-        ],
-        "audio": "audio/nocturne27_harmonic_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "heroic",
-    "title": "英雄波兰舞曲",
-    "direction": "major-to-minor",
-    "tonicPc": 8,
-    "duration": 63.464,
-    "dataUrl": "data/heroic.json",
-    "modes": [
-      {
-        "id": "major",
-        "name": "A♭ 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "A♭",
-          "B♭",
-          "C",
-          "D♭",
-          "E♭",
-          "F",
-          "G"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/heroic_major.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "natural_minor",
-        "name": "A♭ 自然小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "A♭",
-          "B♭",
-          "B",
-          "D♭",
-          "E♭",
-          "E",
-          "G♭"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/heroic_natural_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1,
-          "11": -1
-        }
-      },
-      {
-        "id": "harmonic_minor",
-        "name": "A♭ 和声小调",
-        "theme": "harmonic",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · 7",
-        "scalePitches": [
-          "A♭",
-          "B♭",
-          "B",
-          "D♭",
-          "E♭",
-          "E",
-          "G"
-        ],
-        "changedDegrees": [
-          2,
-          5
-        ],
-        "audio": "audio/heroic_harmonic_minor.m4a",
-        "shiftMap": {
-          "4": -1,
-          "9": -1
-        }
-      }
-    ]
-  },
-  {
     "id": "moonlight1",
     "title": "贝多芬月光第一乐章",
     "direction": "minor-to-major",
@@ -1786,240 +2176,6 @@
           6
         ],
         "audio": "audio/moonlight1_phrygian.m4a",
-        "shiftMap": {
-          "2": -1,
-          "11": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "turca",
-    "title": "土耳其进行曲",
-    "direction": "minor-to-major",
-    "tonicPc": 9,
-    "duration": 61.306,
-    "dataUrl": "data/turca.json",
-    "modes": [
-      {
-        "id": "minor",
-        "name": "A 小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
-        "scalePitches": [
-          "A",
-          "B",
-          "C",
-          "D",
-          "E",
-          "F",
-          "G/G#"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/turca_minor.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "major",
-        "name": "A 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "A",
-          "B",
-          "C#",
-          "D",
-          "E",
-          "F#",
-          "G#"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/turca_major.m4a",
-        "shiftMap": {
-          "3": 1,
-          "8": 1,
-          "10": 1
-        }
-      },
-      {
-        "id": "phrygian",
-        "name": "A 弗里吉亚",
-        "theme": "harmonic",
-        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "A",
-          "B♭",
-          "C",
-          "D",
-          "E",
-          "F",
-          "G"
-        ],
-        "changedDegrees": [
-          1,
-          6
-        ],
-        "audio": "audio/turca_phrygian.m4a",
-        "shiftMap": {
-          "2": -1,
-          "11": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "nocturne20",
-    "title": "升C小调夜曲",
-    "direction": "minor-to-major",
-    "tonicPc": 1,
-    "duration": 65.446,
-    "dataUrl": "data/nocturne20.json",
-    "modes": [
-      {
-        "id": "minor",
-        "name": "C# 小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
-        "scalePitches": [
-          "C#",
-          "D#",
-          "E",
-          "F#",
-          "G#",
-          "A",
-          "B/C"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/nocturne20_minor.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "major",
-        "name": "C# 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "C#",
-          "D#",
-          "F",
-          "F#",
-          "G#",
-          "A#",
-          "C"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/nocturne20_major.m4a",
-        "shiftMap": {
-          "3": 1,
-          "8": 1,
-          "10": 1
-        }
-      },
-      {
-        "id": "phrygian",
-        "name": "C# 弗里吉亚",
-        "theme": "harmonic",
-        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "C#",
-          "D",
-          "E",
-          "F#",
-          "G#",
-          "A",
-          "B"
-        ],
-        "changedDegrees": [
-          1,
-          6
-        ],
-        "audio": "audio/nocturne20_phrygian.m4a",
-        "shiftMap": {
-          "2": -1,
-          "11": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "waltz64",
-    "title": "升C小调圆舞曲",
-    "direction": "minor-to-major",
-    "tonicPc": 1,
-    "duration": 68.117,
-    "dataUrl": "data/waltz64.json",
-    "modes": [
-      {
-        "id": "minor",
-        "name": "C# 小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
-        "scalePitches": [
-          "C#",
-          "D#",
-          "E",
-          "F#",
-          "G#",
-          "A",
-          "B/C"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/waltz64_minor.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "major",
-        "name": "C# 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "C#",
-          "D#",
-          "F",
-          "F#",
-          "G#",
-          "A#",
-          "C"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/waltz64_major.m4a",
-        "shiftMap": {
-          "3": 1,
-          "8": 1,
-          "10": 1
-        }
-      },
-      {
-        "id": "phrygian",
-        "name": "C# 弗里吉亚",
-        "theme": "harmonic",
-        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "C#",
-          "D",
-          "E",
-          "F#",
-          "G#",
-          "A",
-          "B"
-        ],
-        "changedDegrees": [
-          1,
-          6
-        ],
-        "audio": "audio/waltz64_phrygian.m4a",
         "shiftMap": {
           "2": -1,
           "11": -1
@@ -2106,162 +2262,6 @@
     ]
   },
   {
-    "id": "prelude4",
-    "title": "肖邦E小调前奏曲",
-    "direction": "minor-to-major",
-    "tonicPc": 4,
-    "duration": 53.694,
-    "dataUrl": "data/prelude4.json",
-    "modes": [
-      {
-        "id": "minor",
-        "name": "E 小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
-        "scalePitches": [
-          "E",
-          "F#",
-          "G",
-          "A",
-          "B",
-          "C",
-          "D/D#"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/prelude4_minor.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "major",
-        "name": "E 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "E",
-          "F#",
-          "G#",
-          "A",
-          "B",
-          "C#",
-          "D#"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/prelude4_major.m4a",
-        "shiftMap": {
-          "3": 1,
-          "8": 1,
-          "10": 1
-        }
-      },
-      {
-        "id": "phrygian",
-        "name": "E 弗里吉亚",
-        "theme": "harmonic",
-        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "E",
-          "F",
-          "G",
-          "A",
-          "B",
-          "C",
-          "D"
-        ],
-        "changedDegrees": [
-          1,
-          6
-        ],
-        "audio": "audio/prelude4_phrygian.m4a",
-        "shiftMap": {
-          "2": -1,
-          "11": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "revolutionary",
-    "title": "肖邦革命练习曲",
-    "direction": "minor-to-major",
-    "tonicPc": 0,
-    "duration": 66.563,
-    "dataUrl": "data/revolutionary.json",
-    "modes": [
-      {
-        "id": "minor",
-        "name": "C 小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
-        "scalePitches": [
-          "C",
-          "D",
-          "E♭",
-          "F",
-          "G",
-          "A♭",
-          "B♭/B"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/revolutionary_minor.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "major",
-        "name": "C 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "C",
-          "D",
-          "E",
-          "F",
-          "G",
-          "A",
-          "B"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/revolutionary_major.m4a",
-        "shiftMap": {
-          "3": 1,
-          "8": 1,
-          "10": 1
-        }
-      },
-      {
-        "id": "phrygian",
-        "name": "C 弗里吉亚",
-        "theme": "harmonic",
-        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "C",
-          "D♭",
-          "E♭",
-          "F",
-          "G",
-          "A♭",
-          "B♭"
-        ],
-        "changedDegrees": [
-          1,
-          6
-        ],
-        "audio": "audio/revolutionary_phrygian.m4a",
-        "shiftMap": {
-          "2": -1,
-          "11": -1
-        }
-      }
-    ]
-  },
-  {
     "id": "campanella",
     "title": "李斯特钟",
     "direction": "minor-to-major",
@@ -2332,162 +2332,6 @@
           6
         ],
         "audio": "audio/campanella_phrygian.m4a",
-        "shiftMap": {
-          "2": -1,
-          "11": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "rach_csm",
-    "title": "拉赫玛尼诺夫前奏曲",
-    "direction": "minor-to-major",
-    "tonicPc": 1,
-    "duration": 67.376,
-    "dataUrl": "data/rach_csm.json",
-    "modes": [
-      {
-        "id": "minor",
-        "name": "C# 小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
-        "scalePitches": [
-          "C#",
-          "D#",
-          "E",
-          "F#",
-          "G#",
-          "A",
-          "B/C"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/rach_csm_minor.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "major",
-        "name": "C# 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "C#",
-          "D#",
-          "F",
-          "F#",
-          "G#",
-          "A#",
-          "C"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/rach_csm_major.m4a",
-        "shiftMap": {
-          "3": 1,
-          "8": 1,
-          "10": 1
-        }
-      },
-      {
-        "id": "phrygian",
-        "name": "C# 弗里吉亚",
-        "theme": "harmonic",
-        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "C#",
-          "D",
-          "E",
-          "F#",
-          "G#",
-          "A",
-          "B"
-        ],
-        "changedDegrees": [
-          1,
-          6
-        ],
-        "audio": "audio/rach_csm_phrygian.m4a",
-        "shiftMap": {
-          "2": -1,
-          "11": -1
-        }
-      }
-    ]
-  },
-  {
-    "id": "ballade1",
-    "title": "肖邦第一叙事曲",
-    "direction": "minor-to-major",
-    "tonicPc": 7,
-    "duration": 61.155,
-    "dataUrl": "data/ballade1.json",
-    "modes": [
-      {
-        "id": "minor",
-        "name": "G 小调",
-        "theme": "minor",
-        "formula": "1 · 2 · ♭3 · 4 · 5 · ♭6 · ♭7/7",
-        "scalePitches": [
-          "G",
-          "A",
-          "B♭",
-          "C",
-          "D",
-          "E♭",
-          "F/F#"
-        ],
-        "changedDegrees": [],
-        "audio": "audio/ballade1_minor.m4a",
-        "shiftMap": {}
-      },
-      {
-        "id": "major",
-        "name": "G 大调",
-        "theme": "major",
-        "formula": "1 · 2 · 3 · 4 · 5 · 6 · 7",
-        "scalePitches": [
-          "G",
-          "A",
-          "B",
-          "C",
-          "D",
-          "E",
-          "F#"
-        ],
-        "changedDegrees": [
-          2,
-          5,
-          6
-        ],
-        "audio": "audio/ballade1_major.m4a",
-        "shiftMap": {
-          "3": 1,
-          "8": 1,
-          "10": 1
-        }
-      },
-      {
-        "id": "phrygian",
-        "name": "G 弗里吉亚",
-        "theme": "harmonic",
-        "formula": "1 · ♭2 · ♭3 · 4 · 5 · ♭6 · ♭7",
-        "scalePitches": [
-          "G",
-          "A♭",
-          "B♭",
-          "C",
-          "D",
-          "E♭",
-          "F"
-        ],
-        "changedDegrees": [
-          1,
-          6
-        ],
-        "audio": "audio/ballade1_phrygian.m4a",
         "shiftMap": {
           "2": -1,
           "11": -1

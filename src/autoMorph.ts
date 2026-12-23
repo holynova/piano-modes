@@ -78,55 +78,75 @@ export const AUTO_CUES: Record<string, PhraseCue[]> = {
     { time: 35.8, modeIdx: 2 },
     { time: 50.26, modeIdx: 0 }
   ],
-  bwv846: [
+  new_year: [
     { time: 0.0, modeIdx: 0 },
-    { time: 14.89, modeIdx: 1 },
-    { time: 46.91, modeIdx: 2 }
+    { time: 9.75, modeIdx: 1 },
+    { time: 27.55, modeIdx: 2 }
   ],
-  clair: [
+  funeral: [
     { time: 0.0, modeIdx: 0 },
-    { time: 16.0, modeIdx: 1 },
-    { time: 48.1, modeIdx: 2 }
+    { time: 18.36, modeIdx: 1 },
+    { time: 37.05, modeIdx: 2 }
   ],
-  pathetique2: [
+  jasmine: [
     { time: 0.0, modeIdx: 0 },
-    { time: 26.45, modeIdx: 1 },
-    { time: 41.57, modeIdx: 2 }
+    { time: 21.31, modeIdx: 1 },
+    { time: 33.31, modeIdx: 2 }
   ],
-  raindrop: [
+  farewell_cn: [
     { time: 0.0, modeIdx: 0 },
-    { time: 20.02, modeIdx: 1 },
-    { time: 45.5, modeIdx: 2 }
+    { time: 16.05, modeIdx: 1 },
+    { time: 36.7, modeIdx: 2 }
   ],
-  tristesse: [
+  colorful_clouds: [
     { time: 0.0, modeIdx: 0 },
-    { time: 22.88, modeIdx: 1 },
-    { time: 34.63, modeIdx: 2 }
+    { time: 15.17, modeIdx: 1 },
+    { time: 33.54, modeIdx: 2 }
   ],
-  impromptu90: [
+  kangding: [
     { time: 0.0, modeIdx: 0 },
-    { time: 25.11, modeIdx: 1 },
-    { time: 44.12, modeIdx: 2 }
+    { time: 12.52, modeIdx: 1 },
+    { time: 24.83, modeIdx: 2 }
   ],
-  farewell: [
+  auld_lang_syne: [
     { time: 0.0, modeIdx: 0 },
-    { time: 28.76, modeIdx: 1 },
-    { time: 44.78, modeIdx: 2 }
+    { time: 14.73, modeIdx: 1 },
+    { time: 35.75, modeIdx: 2 }
   ],
-  sospiro: [
+  tetris: [
     { time: 0.0, modeIdx: 0 },
-    { time: 25.44, modeIdx: 1 },
-    { time: 42.94, modeIdx: 2 }
+    { time: 19.28, modeIdx: 1 },
+    { time: 31.44, modeIdx: 2 }
   ],
-  nocturne27: [
+  ievan_polkka: [
     { time: 0.0, modeIdx: 0 },
-    { time: 18.11, modeIdx: 1 },
-    { time: 40.42, modeIdx: 2 }
+    { time: 12.0, modeIdx: 1 },
+    { time: 22.59, modeIdx: 2 }
   ],
-  heroic: [
+  radetzky: [
     { time: 0.0, modeIdx: 0 },
-    { time: 19.33, modeIdx: 1 },
-    { time: 40.14, modeIdx: 2 }
+    { time: 15.97, modeIdx: 1 },
+    { time: 33.32, modeIdx: 2 }
+  ],
+  hungarian5: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 18.51, modeIdx: 1 },
+    { time: 46.72, modeIdx: 2 }
+  ],
+  mountain_king: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 22.4, modeIdx: 1 },
+    { time: 43.26, modeIdx: 2 }
+  ],
+  carmen: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 16.79, modeIdx: 1 },
+    { time: 32.59, modeIdx: 2 }
+  ],
+  greensleeves: [
+    { time: 0.0, modeIdx: 0 },
+    { time: 14.16, modeIdx: 1 },
+    { time: 30.96, modeIdx: 2 }
   ],
   moonlight1: [
     { time: 0.0, modeIdx: 0 },
@@ -138,45 +158,15 @@ export const AUTO_CUES: Record<string, PhraseCue[]> = {
     { time: 22.01, modeIdx: 1 },
     { time: 44.84, modeIdx: 2 }
   ],
-  nocturne20: [
-    { time: 0.0, modeIdx: 0 },
-    { time: 17.34, modeIdx: 1 },
-    { time: 48.93, modeIdx: 2 }
-  ],
-  waltz64: [
-    { time: 0.0, modeIdx: 0 },
-    { time: 21.7, modeIdx: 1 },
-    { time: 41.95, modeIdx: 2 }
-  ],
   june: [
     { time: 0.0, modeIdx: 0 },
     { time: 26.08, modeIdx: 1 },
     { time: 45.62, modeIdx: 2 }
   ],
-  prelude4: [
-    { time: 0.0, modeIdx: 0 },
-    { time: 20.35, modeIdx: 1 },
-    { time: 32.6, modeIdx: 2 }
-  ],
-  revolutionary: [
-    { time: 0.0, modeIdx: 0 },
-    { time: 20.9, modeIdx: 1 },
-    { time: 41.62, modeIdx: 2 }
-  ],
   campanella: [
     { time: 0.0, modeIdx: 0 },
     { time: 25.18, modeIdx: 1 },
     { time: 40.68, modeIdx: 2 }
-  ],
-  rach_csm: [
-    { time: 0.0, modeIdx: 0 },
-    { time: 14.72, modeIdx: 1 },
-    { time: 44.73, modeIdx: 2 }
-  ],
-  ballade1: [
-    { time: 0.0, modeIdx: 0 },
-    { time: 27.92, modeIdx: 1 },
-    { time: 40.08, modeIdx: 2 }
   ]
 };
 

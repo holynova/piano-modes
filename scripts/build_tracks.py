@@ -1422,108 +1422,76 @@ def build_auld_lang_syne_base():
 
 
 # ---------------------------------------------------------------------------
-# 15. Radetzky March / 拉德茨基进行曲 (D Major, Vienna New Year's Concert Clapping March!)
+# 15. Radetzky March / 拉德茨基进行曲 (D Major, Authentic Johann Strauss Sr. Op. 228!)
 # ---------------------------------------------------------------------------
 def build_radetzky_base():
-    """Festive concert piano solo of Johann Strauss Sr.'s Radetzky March Op. 228 (D Major)."""
-    # 2/4 march mapped to 4 eighth-note beats per bar (0..4):
-    # D5=74, E5=76, F#5=78, G5=79, A5=81, B5=83, C#6=85, D6=86; A4=69, B4=71, C#5=73
-    # Iconic 4-bar snare/brass intro + 16-bar main clapping theme (repeated f -> p -> ff!)
-    intro_rh = [
-        (0.0, 0.45, 74), (0.5, 0.45, 78), (1.0, 0.45, 81), (1.5, 0.45, 86),
-        (2.0, 0.45, 81), (2.5, 0.45, 78), (3.0, 0.85, 74),
-        (4.0, 0.45, 76), (4.5, 0.45, 79), (5.0, 0.45, 83), (5.5, 0.45, 81),
-        (6.0, 1.4, 81),
-    ]
-    intro_lh = [
-        (0.0, 0.8, 50), (0.0, 0.8, 57), (2.0, 0.8, 50), (2.0, 0.8, 57),
-        (4.0, 0.8, 45), (4.0, 0.8, 52), (6.0, 1.2, 45), (6.0, 1.2, 57),
-    ]
+    """Authentic solo piano reduction of Johann Strauss Sr.'s Radetzky March Op. 228 (D Major)
+    from full orchestral score (melody, strings harmony, and bass; excluding percussion ch. 9),
+    covering the iconic fanfare intro, clapping theme, B section, and triumphant D-D-D finale!
+    """
+    path = LOCAL_MIDI / "radetzky_strauss.mid"
+    mid = mido.MidiFile(path)
 
-    # Iconic clapping theme (32 beats = 8 bars of 4/4)
-    # "da-da-da, da-da-da, da-da-da-da-da-da!"
-    theme_rh = [
-        # Pickup into Bar 1-2: D E F# | F# - F# | F# G F# E D C# | B -
-        (0.0, 0.4, 74), (0.5, 0.4, 76), (1.0, 0.85, 78), (2.0, 0.4, 78), (2.5, 0.4, 78), (3.0, 0.85, 78),
-        (4.0, 0.4, 78), (4.5, 0.4, 79), (5.0, 0.4, 78), (5.5, 0.4, 76), (6.0, 0.4, 74), (6.5, 0.4, 73), (7.0, 0.9, 71),
-        # Bar 3-4: E F# G | G - G | G A G F# E D | C# -
-        (8.0, 0.4, 76), (8.5, 0.4, 78), (9.0, 0.85, 79), (10.0, 0.4, 79), (10.5, 0.4, 79), (11.0, 0.85, 79),
-        (12.0, 0.4, 79), (12.5, 0.4, 81), (13.0, 0.4, 79), (13.5, 0.4, 78), (14.0, 0.4, 76), (14.5, 0.4, 74), (15.0, 0.9, 73),
-        # Bar 5-6: A B C# | D - A | B A G F# E D | F# E
-        (16.0, 0.4, 81), (16.5, 0.4, 83), (17.0, 0.85, 85), (18.0, 0.85, 86), (19.0, 0.85, 81),
-        (20.0, 0.4, 83), (20.5, 0.4, 81), (21.0, 0.4, 79), (21.5, 0.4, 78), (22.0, 0.4, 76), (22.5, 0.4, 74), (23.0, 0.45, 78), (23.5, 0.45, 76),
-        # Bar 7-8: D E F# | A G F# | E C# D -
-        (24.0, 0.4, 74), (24.5, 0.4, 76), (25.0, 0.85, 78), (26.0, 0.45, 81), (26.5, 0.45, 79), (27.0, 0.85, 78),
-        (28.0, 0.45, 76), (28.5, 0.45, 73), (29.0, 2.2, 74),
-    ]
-
-    # Bouncy Viennese oom-pah bass per 2 beats: (beat, bass, chord)
-    theme_chords = [
-        (1, 50, [57, 62, 66]), (3, 45, [57, 62, 66]),
-        (5, 50, [57, 62, 66]), (7, 47, [54, 59, 62]),
-        (9, 45, [52, 57, 61]), (11, 52, [55, 61, 64]),
-        (13, 45, [52, 57, 61]), (15, 45, [52, 57, 61]),
-        (17, 45, [52, 57, 61]), (19, 50, [57, 62, 66]),
-        (21, 43, [50, 55, 59]), (23, 50, [57, 62, 66]),
-        (25, 50, [57, 62, 66]), (27, 43, [50, 55, 59]),
-        (29, 45, [52, 57, 61]), (30, 50, [57, 62, 66]),
-    ]
-
-    # Intro (8) + Section 1 f (32) + Section 2 cheeky piano p (32) + Section 3 grand ff (32) = 104 beats (~42s)
-    total_beats = 106.0
-
-    def bpm_fn(b):
-        base = 152.0
-        if b > 98.0:
-            prog = min(1.0, (b - 98.0) / 7.0)
-            base -= 26.0 * (prog ** 1.5)
-        return max(104.0, base + 2.5 * math.sin(b * math.pi / 16.0))
-
+    # Extract notes from melodic/harmonic orchestral tracks (1=Melody, 2=Bass, 3=Flute lead, 6=Strings)
+    selected_tracks = {1, 2, 3, 6}
     raw_notes = []
-    pedal_beats = [0.0, 4.0, 6.0]
+    for tr_idx, tr in enumerate(mid.tracks):
+        if tr_idx not in selected_tracks:
+            continue
+        sub = mido.MidiFile(ticks_per_beat=mid.ticks_per_beat)
+        sub.tracks.append(mid.tracks[0])
+        sub.tracks.append(tr)
+        active = defaultdict(deque)
+        cur = 0.0
+        for msg in sub:
+            cur += msg.time
+            if msg.type == "note_on" and msg.velocity > 0 and msg.channel != 9:
+                active[msg.note].append((cur, msg.velocity))
+            elif (msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0)) and msg.channel != 9:
+                if active[msg.note]:
+                    st, vel = active[msg.note].popleft()
+                    raw_notes.append((st, cur, msg.note, vel, tr_idx))
 
-    for b, dur, p in intro_rh:
-        t0, t1 = integrate_tempo(b, bpm_fn), integrate_tempo(b + dur, bpm_fn)
-        raw_notes.append(dict(start=t0, end=t1, pitch=p, velocity=84))
-        raw_notes.append(dict(start=t0, end=t1, pitch=p - 12, velocity=70))
-    for b, dur, p in intro_lh:
-        raw_notes.append(dict(start=integrate_tempo(b, bpm_fn), end=integrate_tempo(b + dur, bpm_fn), pitch=p, velocity=72))
+    raw_notes.sort(key=lambda x: (x[0], x[2]))
+    zero = raw_notes[0][0]
+    cut_raw = 68.96  # Right after the iconic triumphant D-D-D cadence before Trio!
+    tail_from = 68.78
 
-    sections = [
-        (8.0, 78, 60, False, False),   # 1. Festive f
-        (40.0, 56, 44, False, True),   # 2. Cheeky New Year whisper p (one octave higher sparkle!)
-        (72.0, 88, 68, True, False),   # 3. Triumphant concert ff with octaves!
+    notes = []
+    bass_times = []
+    last_bass = -99.0
+    for st, en, pitch, vel, tr_idx in raw_notes:
+        if st > cut_raw:
+            continue
+        # Keep everything comfortably in grand-piano range & drop extreme piccolo shrieks > C7
+        if pitch > 96:
+            pitch -= 12
+        ts = 0.25 + (st - zero)
+        te = 0.25 + (min(en, cut_raw + 0.15) - zero)
+        if st >= tail_from:
+            te = max(te, 0.25 + (cut_raw - zero) + 1.8)
+        # Voice melody (Flute/Melody) crisp and bright above Strings accompaniment & grounded Bass
+        if tr_idx == 3:
+            v = int(max(66, min(98, round(vel * 0.88))))
+        elif tr_idx == 1:
+            v = int(max(58, min(88, round(vel * 0.78))))
+        elif tr_idx == 2:
+            v = int(max(56, min(84, round(vel * 0.78))))
+            if ts - last_bass >= 0.9:
+                bass_times.append(ts)
+                last_bass = ts
+        else:
+            v = int(max(44, min(72, round(vel * 0.64))))
+        notes.append(dict(start=round(ts, 5), end=round(max(te, ts + 0.06), 5), pitch=pitch, velocity=v))
+
+    end_sec = round(0.25 + (cut_raw - zero) + 2.4, 3)
+    # Light crisp march pedal only on final cadence chords so the clapping staccato stays bouncy!
+    final_t = round(0.25 + (68.18 - zero), 4)
+    pedals = [
+        {"time": final_t, "value": 96},
+        {"time": round(end_sec - 0.5, 4), "value": 0},
     ]
-
-    for off, rh_v, lh_v, double_oct, high_p in sections:
-        for b, dur, p in theme_rh:
-            nb = off + b
-            t0 = integrate_tempo(nb, bpm_fn)
-            is_final = off == 72.0 and b == 29.0
-            t1 = integrate_tempo(nb + (3.8 if is_final else dur), bpm_fn)
-            accent = 6 if (b % 4 == 1.0 or b % 4 == 3.0) else 0
-            vel = int(max(44, min(98, rh_v + accent)))
-            mel_p = p + (12 if high_p and p <= 79 else 0)
-            raw_notes.append(dict(start=t0 + 0.004, end=t1, pitch=mel_p, velocity=vel))
-            if double_oct:
-                raw_notes.append(dict(start=t0, end=t1, pitch=mel_p - 12, velocity=vel - 10))
-        for b, bass, ch in theme_chords:
-            nb = off + b
-            is_final_end = off == 72.0 and b == 30
-            if is_final_end:
-                pedal_beats.append(nb)
-                for idx, p in enumerate([38, 45, 50, 57, 62, 66, 74]):
-                    raw_notes.append(dict(start=integrate_tempo(nb, bpm_fn) + idx * 0.016, end=integrate_tempo(nb + 3.8, bpm_fn), pitch=p, velocity=82 - idx * 2))
-                continue
-            t_b = integrate_tempo(nb, bpm_fn)
-            raw_notes.append(dict(start=t_b, end=integrate_tempo(nb + 0.65, bpm_fn), pitch=bass - (12 if double_oct and bass >= 48 else 0), velocity=lh_v))
-            t_c = integrate_tempo(nb + 1.0, bpm_fn)
-            for cp in ch:
-                raw_notes.append(dict(start=t_c, end=integrate_tempo(nb + 1.45, bpm_fn), pitch=cp, velocity=lh_v - 10))
-
-    end_sec = integrate_tempo(total_beats, bpm_fn) + 1.8
-    pedals = make_pedal_changes([integrate_tempo(b, bpm_fn) for b in pedal_beats], end_sec - 0.5)
-    return raw_notes, pedals, round(end_sec, 3)
+    return notes, pedals, end_sec
 
 
 # ---------------------------------------------------------------------------

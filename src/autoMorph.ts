@@ -125,8 +125,8 @@ export const AUTO_CUES: Record<string, PhraseCue[]> = {
   ],
   radetzky: [
     { time: 0.0, modeIdx: 0 },
-    { time: 15.97, modeIdx: 1 },
-    { time: 33.32, modeIdx: 2 }
+    { time: 23.43, modeIdx: 1 },
+    { time: 43.48, modeIdx: 2 }
   ],
   hungarian5: [
     { time: 0.0, modeIdx: 0 },

@@ -207,6 +207,7 @@ const el = {
   timeNow: byId<HTMLSpanElement>('timeNow'),
   timeEnd: byId<HTMLSpanElement>('timeEnd'),
   seek: byId<HTMLInputElement>('seek'),
+  seekFill: byId<HTMLDivElement>('seekFill'),
   cueMarkers: byId<HTMLDivElement>('cueMarkers'),
   modeTabs: byId<HTMLDivElement>('modeTabs'),
   scalePopover: byId<HTMLDivElement>('scalePopover'),
@@ -518,6 +519,17 @@ function renderScale() {
   });
 }
 
+function triggerMorphPop(node: HTMLElement) {
+  node.classList.remove('is-morphing');
+  void node.offsetWidth;
+  node.classList.add('is-morphing');
+}
+
+function setSeekPercent(pct: number) {
+  const clamped = Math.max(0, Math.min(100, pct));
+  el.seekFill.style.width = `${clamped}%`;
+}
+
 function applyModeVisuals() {
   const mode = currentMode();
   document.body.dataset.theme = mode.theme;
@@ -525,6 +537,9 @@ function applyModeVisuals() {
   el.nowMode.textContent = localizeModeFull(mode.name, lang);
   el.mascotArt.innerHTML = MASCOT_SVGS[mode.theme];
   el.skyDecor.innerHTML = SKY_DECOR_SVGS[mode.theme];
+  triggerMorphPop(el.mascotArt);
+  triggerMorphPop(el.skyDecor);
+  triggerMorphPop(el.nowMode);
   const tabs = el.modeTabs.querySelectorAll<HTMLElement>('.mode-tab');
   tabs.forEach((tab, i) => tab.setAttribute('aria-selected', String(i === modeIdx)));
   renderScale();
@@ -618,7 +633,7 @@ async function selectPiece(idx: number, autoPlay: boolean, initialModeIdx?: numb
 
   el.seek.max = String(piece.duration);
   el.seek.value = '0';
-  el.seek.style.setProperty('--played', '0%');
+  setSeekPercent(0);
   el.timeNow.textContent = '0:00';
   el.timeEnd.textContent = fmt(piece.duration);
 
@@ -738,7 +753,7 @@ el.seek.addEventListener('input', () => {
   seeking = true;
   const v = Number(el.seek.value);
   el.timeNow.textContent = fmt(v);
-  el.seek.style.setProperty('--played', `${(v / currentPiece().duration) * 100}%`);
+  setSeekPercent((v / currentPiece().duration) * 100);
 });
 el.seek.addEventListener('change', () => {
   const v = Number(el.seek.value);
@@ -811,7 +826,7 @@ function loop() {
   if (pieces.length && !seeking) {
     el.seek.value = t.toFixed(2);
     el.timeNow.textContent = fmt(t);
-    el.seek.style.setProperty('--played', `${(t / currentPiece().duration) * 100}%`);
+    setSeekPercent((t / currentPiece().duration) * 100);
   }
   requestAnimationFrame(loop);
 }

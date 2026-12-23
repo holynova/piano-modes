@@ -42,6 +42,23 @@ const LOOKAHEAD = 3.0;
 const BLACK_PCS = new Set([1, 3, 6, 8, 10]);
 
 const INK = '#2b2438';
+const MORPH_MS = 400;
+
+function easeOutCubic(t: number): number {
+  const k = Math.max(0, Math.min(1, t));
+  return 1 - (1 - k) * (1 - k) * (1 - k);
+}
+
+function lerpHex(hexA: string, hexB: string, t: number): string {
+  if (t <= 0) return hexA;
+  if (t >= 1) return hexB;
+  const a = parseInt(hexA.slice(1), 16);
+  const b = parseInt(hexB.slice(1), 16);
+  const r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t);
+  const g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t);
+  const bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
+  return `#${((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1)}`;
+}
 
 const MODE_PALETTE: Record<ModeTheme, { fill: string; light: string; glow: string; bgTop: string; bgBot: string }> = {
   major: {
@@ -81,7 +98,10 @@ export class PianoStage {
 
   private timeline: PieceTimeline | null = null;
   private modeIndex = 0;
+  private prevModeIndex = 0;
   private mode: ModeSpec | null = null;
+  private prevTheme: ModeTheme = 'major';
+  private morphStartMs = -9999;
   private tonicPc = 0;
 
   private particles: PopParticle[] = [];
@@ -113,10 +133,23 @@ export class PianoStage {
     this.stickers = [];
     this.lastStickerByMidi.clear();
     this.lastTime = -1;
-    this.setMode(modeIndex, mode);
+    this.modeIndex = modeIndex;
+    this.prevModeIndex = modeIndex;
+    this.mode = mode;
+    this.prevTheme = mode.theme;
+    this.morphStartMs = -9999;
   }
 
   public setMode(modeIndex: number, mode: ModeSpec) {
+    if (this.mode && (modeIndex !== this.modeIndex || mode.theme !== this.mode.theme)) {
+      this.prevModeIndex = this.modeIndex;
+      this.prevTheme = this.mode.theme;
+      this.morphStartMs = performance.now();
+    } else if (!this.mode) {
+      this.prevModeIndex = modeIndex;
+      this.prevTheme = mode.theme;
+      this.morphStartMs = -9999;
+    }
     this.modeIndex = modeIndex;
     this.mode = mode;
   }
@@ -464,7 +497,20 @@ export class PianoStage {
     const kbTop = this.kbTop;
     const kbH = this.kbH;
     const theme = this.mode?.theme ?? 'major';
-    const palette = MODE_PALETTE[theme];
+    const rawMorph = this.morphStartMs > 0 ? Math.min(1, (performance.now() - this.morphStartMs) / MORPH_MS) : 1;
+    const morph = easeOutCubic(rawMorph);
+    const prevPal = MODE_PALETTE[this.prevTheme];
+    const nextPal = MODE_PALETTE[theme];
+    const palette =
+      morph >= 1
+        ? nextPal
+        : {
+            fill: lerpHex(prevPal.fill, nextPal.fill, morph),
+            light: lerpHex(prevPal.light, nextPal.light, morph),
+            glow: nextPal.glow,
+            bgTop: lerpHex(prevPal.bgTop, nextPal.bgTop, morph),
+            bgBot: lerpHex(prevPal.bgBot, nextPal.bgBot, morph)
+          };
 
     // 1. Cozy illustrated sky-paper roll backdrop
     const bgGrad = ctx.createLinearGradient(0, 0, 0, kbTop);
@@ -514,11 +560,16 @@ export class PianoStage {
 
       interface VisibleNote {
         key: KeyRect;
+        drawX: number;
         origKey: KeyRect | undefined;
         yTop: number;
         yBot: number;
         barH: number;
         altered: boolean;
+        wasAltered: boolean;
+        ghostAlpha: number;
+        fillColor: string;
+        strokeWidth: number;
         sounding: boolean;
       }
       const visible: VisibleNote[] = [];
@@ -529,9 +580,13 @@ export class PianoStage {
         if (n.end < time - 0.06) continue;
 
         const pitch = n.modePitches[this.modeIndex] ?? n.origPitch;
+        const prevPitch = n.modePitches[this.prevModeIndex] ?? n.origPitch;
         const altered = pitch !== n.origPitch;
+        const wasAltered = prevPitch !== n.origPitch;
         const key = this.keyMap.get(pitch);
         if (!key) continue;
+        const prevKey = this.keyMap.get(prevPitch);
+        const drawX = prevKey && morph < 1 ? prevKey.laneX + (key.laneX - prevKey.laneX) * morph : key.laneX;
 
         const yBot = Math.min(kbTop, kbTop - ((n.start - time) / LOOKAHEAD) * kbTop);
         const yTop = Math.max(-8, kbTop - ((n.end - time) / LOOKAHEAD) * kbTop);
@@ -551,23 +606,36 @@ export class PianoStage {
           }
         }
 
+        const prevNeutral = prevKey?.black ? '#675e85' : '#8c84a8';
+        const nextNeutral = key.black ? '#675e85' : '#8c84a8';
+        const fromColor = wasAltered ? (sounding ? prevPal.light : prevPal.fill) : (sounding ? '#ffffff' : prevNeutral);
+        const toColor = altered ? (sounding ? nextPal.light : nextPal.fill) : (sounding ? '#ffffff' : nextNeutral);
+        const fillColor = morph < 1 ? lerpHex(fromColor, toColor, morph) : toColor;
+        const ghostAlpha = altered && wasAltered ? 1 : altered ? morph : wasAltered ? 1 - morph : 0;
+
         visible.push({
           key,
-          origKey: altered ? this.keyMap.get(n.origPitch) : undefined,
+          drawX,
+          origKey: ghostAlpha > 0.02 ? this.keyMap.get(n.origPitch) : undefined,
           yTop,
           yBot,
           barH,
           altered,
+          wasAltered,
+          ghostAlpha,
+          fillColor,
+          strokeWidth: altered ? 1.6 : 1.3,
           sounding
         });
       }
 
-      // Pass 1: Dashed original-pitch ghosts + shift connector
+      // Pass 1: Dashed original-pitch ghosts + shift connector (fades smoothly during mode morph)
       for (const vn of visible) {
-        if (!vn.altered || !vn.origKey) continue;
+        if (vn.ghostAlpha <= 0.02 || !vn.origKey) continue;
         const gx = vn.origKey.laneX + 0.6;
         const gw = Math.max(4.5, vn.origKey.laneW - 1.2);
         ctx.save();
+        ctx.globalAlpha = vn.ghostAlpha;
         ctx.fillStyle = 'rgba(43, 36, 56, 0.07)';
         ctx.strokeStyle = 'rgba(43, 36, 56, 0.34)';
         ctx.setLineDash([3, 3]);
@@ -582,7 +650,7 @@ export class PianoStage {
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(vn.origKey.laneX + vn.origKey.laneW / 2, cy);
-        ctx.lineTo(vn.key.laneX + vn.key.laneW / 2, cy);
+        ctx.lineTo(vn.drawX + vn.key.laneW / 2, cy);
         ctx.stroke();
         ctx.restore();
       }
@@ -590,20 +658,14 @@ export class PianoStage {
       // Pass 2 & 3: Solid notes (white keys first, black keys on top)
       const drawNoteBar = (vn: VisibleNote) => {
         const pad = 0.6;
-        const bx = vn.key.laneX + pad;
+        const bx = vn.drawX + pad;
         const bw = Math.max(4.5, vn.key.laneW - pad * 2);
         const radius = Math.min(5, bw / 2);
 
         ctx.save();
-        if (vn.altered) {
-          ctx.fillStyle = vn.sounding ? palette.light : palette.fill;
-          ctx.strokeStyle = INK;
-          ctx.lineWidth = 1.6;
-        } else {
-          ctx.fillStyle = vn.sounding ? '#ffffff' : vn.key.black ? '#675e85' : '#8c84a8';
-          ctx.strokeStyle = INK;
-          ctx.lineWidth = 1.3;
-        }
+        ctx.fillStyle = vn.fillColor;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = vn.strokeWidth;
         this.roundRect(ctx, bx, vn.yTop, bw, vn.barH, radius);
         ctx.fill();
         ctx.stroke();

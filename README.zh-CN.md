@@ -6,7 +6,7 @@
   <strong><a href="https://piano-modes.xiaosang.cc/">立即在线体验</a></strong> ·
   <a href="https://github.com/holynova/piano-modes">GitHub 仓库</a> ·
   <a href="./README.md">English</a> ·
-  <code>v1.5.2</code>
+  <code>v1.5.3</code>
 </p>
 
 > **把熟悉的钢琴曲，一键从大调变成小调。**

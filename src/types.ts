@@ -1,4 +1,5 @@
 export type ModeTheme = 'major' | 'minor' | 'harmonic';
+export type InstrumentId = 'piano' | 'guzheng' | 'strings' | 'musicbox' | 'chiptune';
 
 export interface ModeSpec {
   id: string;

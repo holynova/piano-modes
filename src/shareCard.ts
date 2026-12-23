@@ -1,13 +1,15 @@
 import QRCode from 'qrcode';
 import { localizeModeFull, localizePieceTitle, STRINGS, type Lang } from './i18n';
+import { getDefaultInstrument } from './instruments';
 import { PianoStage } from './visualizer';
-import type { ModeSpec, ModeTheme, Piece, PieceTimeline } from './types';
+import type { InstrumentId, ModeSpec, ModeTheme, Piece, PieceTimeline } from './types';
 
 export interface ShareCardPayload {
   scope: 'result';
   lang: Lang;
   brand: string;
   piece: Piece;
+  instrument: InstrumentId;
   modeIndex: number;
   mode: ModeSpec;
   autoMorph: boolean;
@@ -206,12 +208,21 @@ function drawCartoonMascot(ctx: CanvasRenderingContext2D, cx: number, cy: number
   ctx.restore();
 }
 
-export function buildShareUrls(pieceId: string, modeId: string, autoMorph: boolean, lang: Lang = 'zh'): { url: string; qrUrl: string } {
+export function buildShareUrls(
+  pieceId: string,
+  modeId: string,
+  autoMorph: boolean,
+  lang: Lang = 'zh',
+  instrument?: InstrumentId
+): { url: string; qrUrl: string } {
   const base = new URL(window.location.href);
   base.search = '';
   base.hash = '';
   base.searchParams.set('piece', pieceId);
   base.searchParams.set('mode', modeId);
+  if (instrument && instrument !== getDefaultInstrument(pieceId)) {
+    base.searchParams.set('inst', instrument);
+  }
   if (autoMorph) base.searchParams.set('auto', '1');
   if (lang === 'en') base.searchParams.set('lang', 'en');
   const url = base.toString();
@@ -423,7 +434,7 @@ export async function renderShareCardCanvas(payload: ShareCardPayload): Promise<
 
   ctx.fillStyle = '#5a516e';
   ctx.font = `600 24px ${fontSans}`;
-  ctx.fillText(t.cardScanSub(pieceTitle), innerX, footY + 142, innerW - 220);
+  ctx.fillText(t.cardScanSub(pieceTitle, t.instrumentCardLabels[payload.instrument]), innerX, footY + 142, innerW - 220);
 
   ctx.fillStyle = '#685f7a';
   ctx.font = `600 20px ${fontMono}`;

@@ -12,9 +12,10 @@ import {
   type Lang,
   type PlayMode
 } from './i18n';
+import { getDefaultInstrument, INSTRUMENT_ORDER, isInstrumentId } from './instruments';
 import { buildShareUrls, setupShareDialog } from './shareCard';
 import { PianoStage } from './visualizer';
-import type { ModeSpec, ModeTheme, NoteEvent, Piece, PieceTimeline } from './types';
+import type { InstrumentId, ModeSpec, ModeTheme, NoteEvent, Piece, PieceTimeline } from './types';
 
 const MAJOR_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
 const MINOR_SEMITONES = [0, 2, 3, 5, 7, 8, 10];
@@ -172,8 +173,17 @@ const PLAY_MODE_SVGS: Record<PlayMode, string> = {
   shuffle: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h2.5v2.5M14.5 16h2.5v-2.5"/><path d="M3 6h3.2l6.6 8H17"/><path d="M3 14h3.2l2-2.4M11.8 8.4L12.8 6H17"/></svg>'
 };
 
+const INSTRUMENT_SVGS: Record<InstrumentId, string> = {
+  piano: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7.5 4v7.5M12.5 4v7.5M10 11.5V16"/></svg>',
+  guzheng: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13.5L16.5 6.5l1 2.2L4.2 15.8z"/><path d="M5.5 12.2l9-4.5M8.5 13.5v-3M12 11.7v-3"/></svg>',
+  strings: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 13.5a3 3 0 1 0 4.2 0c-.8-.8-.4-2 .4-2.8a2.2 2.2 0 1 0-3-3c-.8.8-2 1.2-2.8.4a3 3 0 0 0 1.2 5.4z"/><path d="M12.5 7.5L16.5 3.5M4.5 15.5l2.5-2.5"/></svg>',
+  musicbox: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="13" height="9" rx="2"/><path d="M6.5 7V5a3.5 3.5 0 0 1 7 0v2M10 10.5v2.5M8.8 11.5l1.2-1 1.2 1"/></svg>',
+  chiptune: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="14" height="9" rx="3"/><path d="M6.5 10.5h3M8 9v3"/><circle cx="13.2" cy="9.7" r="0.8" fill="currentColor"/><circle cx="14.7" cy="11.3" r="0.8" fill="currentColor"/></svg>'
+};
+
 const el = {
   brandTitle: byId<HTMLHeadingElement>('brandTitle'),
+  instrumentBar: byId<HTMLDivElement>('instrumentBar'),
   langToggleBtn: byId<HTMLButtonElement>('langToggleBtn'),
   shareBtn: byId<HTMLButtonElement>('shareBtn'),
   shareBtnText: byId<HTMLSpanElement>('shareBtnText'),
@@ -229,6 +239,7 @@ let lang: Lang = detectInitialLang();
 let pieces: Piece[] = [];
 let pieceIdx = 0;
 let modeIdx = 0;
+let instrument: InstrumentId = 'piano';
 let lastAltMode = 1;
 let playMode: PlayMode = 'list';
 let autoMorph = true;
@@ -247,7 +258,7 @@ function scaleSemitones(piece: Piece, mode: ModeSpec): number[] {
 
 function syncUrl() {
   if (!pieces.length) return;
-  const { url } = buildShareUrls(currentPiece().id, currentMode().id, autoMorph, lang);
+  const { url } = buildShareUrls(currentPiece().id, currentMode().id, autoMorph, lang, instrument);
   try {
     window.history.replaceState(null, '', url);
   } catch {
@@ -260,6 +271,7 @@ function applyStaticLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   document.title = t.pageTitle;
   el.brandTitle.textContent = t.brand;
+  el.instrumentBar.setAttribute('aria-label', t.instrumentBarAria);
   el.langToggleBtn.textContent = t.langToggleText;
   el.langToggleBtn.setAttribute('aria-label', t.langToggleTitle);
   el.langToggleBtn.title = t.langToggleTitle;
@@ -418,6 +430,51 @@ function renderSongs() {
   }
 }
 
+function renderInstruments() {
+  const t = ui();
+  const defInst = pieces.length ? getDefaultInstrument(currentPiece().id) : 'piano';
+  el.instrumentBar.innerHTML = '';
+
+  INSTRUMENT_ORDER.forEach((id) => {
+    const active = id === instrument;
+    const isDef = id === defInst;
+    const label = t.instrumentLabels[id];
+    const compact = t.instrumentCompactLabels[id];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.role = 'radio';
+    btn.className = 'inst-btn';
+    btn.dataset.inst = id;
+    btn.dataset.default = String(isDef);
+    btn.setAttribute('aria-checked', String(active));
+    btn.title = isDef ? t.instrumentDefaultTitle(label) : t.instrumentSwitchTitle(label);
+    const labelHtml =
+      compact !== label
+        ? `<span class="inst-label-full">${label}</span><span class="inst-label-compact">${compact}</span>`
+        : `<span>${label}</span>`;
+    btn.innerHTML = `${INSTRUMENT_SVGS[id]}${labelHtml}`;
+    btn.addEventListener('click', () => void selectInstrument(id));
+    el.instrumentBar.appendChild(btn);
+  });
+}
+
+async function selectInstrument(next: InstrumentId) {
+  if (!pieces.length || next === instrument) return;
+  instrument = next;
+  document.body.dataset.instrument = instrument;
+  renderInstruments();
+  syncUrl();
+
+  const piece = currentPiece();
+  const needsLoad = next === 'piano' && !engine.isReady(piece.id);
+  if (needsLoad) el.loading.hidden = false;
+  try {
+    await engine.setInstrument(next);
+  } finally {
+    if (needsLoad) el.loading.hidden = true;
+  }
+}
+
 function renderModes() {
   const piece = currentPiece();
   el.modeTabs.innerHTML = '';
@@ -487,10 +544,12 @@ function applyState() {
   document.body.dataset.theme = mode.theme;
   document.body.dataset.piece = piece.id;
   document.body.dataset.mode = mode.id;
+  document.body.dataset.instrument = instrument;
   el.nowPiece.textContent = localizePieceTitle(piece.id, piece.title, lang);
   el.nowMode.textContent = localizeModeFull(mode.name, lang);
   el.mascotArt.innerHTML = MASCOT_SVGS[mode.theme];
   el.skyDecor.innerHTML = SKY_DECOR_SVGS[mode.theme];
+  renderInstruments();
   renderSongs();
   renderModes();
   renderScale();
@@ -550,9 +609,10 @@ async function fetchTimeline(piece: Piece): Promise<PieceTimeline> {
   return timeline;
 }
 
-async function selectPiece(idx: number, autoPlay: boolean, initialModeIdx?: number) {
+async function selectPiece(idx: number, autoPlay: boolean, initialModeIdx?: number, explicitInst?: InstrumentId) {
   pieceIdx = idx;
   const piece = currentPiece();
+  instrument = explicitInst ?? getDefaultInstrument(piece.id);
   if (initialModeIdx !== undefined && initialModeIdx < piece.modes.length) {
     modeIdx = initialModeIdx;
   } else if (autoMorph) {
@@ -575,7 +635,8 @@ async function selectPiece(idx: number, autoPlay: boolean, initialModeIdx?: numb
 
   el.loading.hidden = false;
   try {
-    const [timeline] = await Promise.all([fetchTimeline(piece), engine.load(piece)]);
+    const timeline = await fetchTimeline(piece);
+    await engine.setPieceContext(piece, timeline, instrument);
     stage.setPiece(timeline, piece.tonicPc, modeIdx, currentMode());
     engine.setMode(modeIdx);
   } finally {
@@ -595,9 +656,10 @@ async function togglePlay() {
     syncPlayState();
     return;
   }
-  if (!engine.isLoaded(currentPiece().id)) {
+  if (!engine.isReady(currentPiece().id)) {
     el.loading.hidden = false;
-    await engine.load(currentPiece());
+    const timeline = await fetchTimeline(currentPiece());
+    await engine.setPieceContext(currentPiece(), timeline, instrument);
     el.loading.hidden = true;
   }
   if (autoMorph) {
@@ -635,12 +697,13 @@ el.shareBtn.addEventListener('click', () => {
   if (!pieces.length) return;
   const piece = currentPiece();
   const mode = currentMode();
-  const { url, qrUrl } = buildShareUrls(piece.id, mode.id, autoMorph, lang);
+  const { url, qrUrl } = buildShareUrls(piece.id, mode.id, autoMorph, lang, instrument);
   void shareDialog.open({
     scope: 'result',
     lang,
     brand: ui().brand,
     piece,
+    instrument,
     modeIndex: modeIdx,
     mode,
     autoMorph,
@@ -739,6 +802,9 @@ window.addEventListener('keydown', (e) => {
   } else if (e.key.toLowerCase() === 'c') {
     if (autoMorph) setAutoMorph(false);
     selectMode(modeIdx === 0 ? lastAltMode : 0);
+  } else if (e.key.toLowerCase() === 'i') {
+    const nextIdx = (INSTRUMENT_ORDER.indexOf(instrument) + 1) % INSTRUMENT_ORDER.length;
+    void selectInstrument(INSTRUMENT_ORDER[nextIdx]);
   } else if (e.key === '[') {
     stepPiece(-1);
   } else if (e.key === ']') {
@@ -777,6 +843,7 @@ async function start() {
   const params = new URLSearchParams(window.location.search);
   const reqPiece = params.get('piece');
   const reqMode = params.get('mode');
+  const reqInst = params.get('inst');
   const reqAutoParam = params.get('auto');
 
   let startPieceIdx = 0;
@@ -789,6 +856,7 @@ async function start() {
     const foundMode = pieces[startPieceIdx].modes.findIndex((m) => m.id === reqMode);
     if (foundMode >= 0) startModeIdx = foundMode;
   }
+  const explicitInst: InstrumentId | undefined = isInstrumentId(reqInst) ? reqInst : undefined;
 
   if (reqAutoParam === '0') {
     autoMorph = false;
@@ -802,7 +870,7 @@ async function start() {
   document.body.dataset.auto = String(autoMorph);
   el.autoMorphBtn.setAttribute('aria-pressed', String(autoMorph));
 
-  await selectPiece(startPieceIdx, false, startModeIdx);
+  await selectPiece(startPieceIdx, false, startModeIdx, explicitInst);
   requestAnimationFrame(loop);
 }
 

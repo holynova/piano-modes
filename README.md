@@ -6,7 +6,7 @@
   <strong><a href="https://piano-modes.xiaosang.cc/">Open Live Demo</a></strong> ·
   <a href="https://github.com/holynova/piano-modes">GitHub</a> ·
   <a href="./README.zh-CN.md">中文说明</a> ·
-  <code>v1.5.1</code>
+  <code>v1.5.2</code>
 </p>
 
 > **Flip familiar piano classics seamlessly between Major and Minor.**
@@ -35,7 +35,7 @@ https://github.com/user-attachments/assets/aa7c1009-4d1c-42a5-a755-1959c2fa7de8
 - **65 ms Lockstep Crossfade**: All 3 modes of each piece run in sample-accurate Web Audio sync—click a mode tab or press `1` / `2` / `3` mid-phrase with zero tempo hiccup.
 - **Phrase-Synced Auto-Morph**: Hand-verified phrase cues appear as colored dots along the progress bar and flip automatically on musical breaths (toggle anytime).
 - **Exact Key-Lane Alignment**: Dashed ghost bars show each note's original pitch beside the flattened key, popping cartoon faces, raindrops, clouds, and moons on altered strikes.
-- **5 Global Timbres with Smart Per-Piece Defaults**: Switch live anytime between **Grand Piano** (Yamaha C5), **Chinese Guzheng**, **Chamber Strings**, **Mechanical Music Box**, and **8-Bit Chiptune** (or press `I`), while each piece automatically picks its most fitting default timbre.
+- **Authentic Master Concert Recordings (`Live` Badge)**: 9 pieces sourced from real human concert recordings (ATEPP & MAESTRO v3.0.0 — Horowitz, Kempff, and live Disklavier captures) carry a `Live` badge in the playlist.
 - **Bilingual UI (EN / 中文) & Share Card**: Auto-detects browser language with one-click `EN / 中` switching; open the `Scale` chip to audition degrees (`♭3 · ♭6 · ♭7`), or export a localized 1080×1360 cartoon PNG share card with QR code.
 
 ## 30 Built-In Household-Name Pieces (90 Yamaha C5 Tracks)

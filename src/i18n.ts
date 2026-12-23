@@ -1,4 +1,4 @@
-import type { InstrumentId, ModeTheme } from './types';
+import type { ModeTheme } from './types';
 
 export type Lang = 'zh' | 'en';
 export type PlayMode = 'list' | 'single' | 'shuffle';
@@ -38,6 +38,22 @@ export const PIECE_TITLES_EN: Record<string, string> = {
   campanella: 'La Campanella'
 };
 
+/**
+ * Pieces sourced from genuine human concert piano recordings (ATEPP / MAESTRO v3.0.0 / live human MIDI)
+ * with authentic pianist rubato, velocity nuance, and recorded sustain pedals.
+ */
+export const HUMAN_RECORDING_NOTES: Record<string, { zh: string; en: string }> = {
+  funeral: { zh: '真人音乐会实录（ATEPP）', en: 'Live concert recording (ATEPP)' },
+  elise: { zh: '肯普夫音乐会真人实录（ATEPP）', en: 'Wilhelm Kempff live recording (ATEPP)' },
+  turca: { zh: '音乐会真人实录（ATEPP）', en: 'Live concert recording (ATEPP)' },
+  prayer: { zh: '真人演奏 MIDI（328 次实录踏板）', en: 'Human performance MIDI (328 live pedals)' },
+  nocturne: { zh: '音乐会 Disklavier 真人实录（MAESTRO）', en: 'Live Disklavier concert recording (MAESTRO)' },
+  traumerei: { zh: '霍洛维茨音乐会真人实录（ATEPP）', en: 'Vladimir Horowitz live recording (ATEPP)' },
+  moonlight1: { zh: '音乐会真人实录（ATEPP）', en: 'Live concert recording (ATEPP)' },
+  june: { zh: '音乐会真人实录（ATEPP）', en: 'Live concert recording (ATEPP)' },
+  campanella: { zh: '音乐会 Disklavier 真人实录（MAESTRO）', en: 'Live Disklavier concert recording (MAESTRO)' }
+};
+
 const MODE_TERMS_EN: Record<string, string> = {
   大调: 'Major',
   自然小调: 'Natural Minor',
@@ -62,12 +78,7 @@ export interface UIStrings {
   githubAria: string;
   langToggleText: string;
   langToggleTitle: string;
-  instrumentBarAria: string;
-  instrumentLabels: Record<InstrumentId, string>;
-  instrumentCompactLabels: Record<InstrumentId, string>;
-  instrumentCardLabels: Record<InstrumentId, string>;
-  instrumentDefaultTitle: (label: string) => string;
-  instrumentSwitchTitle: (label: string) => string;
+  humanBadgeText: string;
   playlistTitle: string;
   playlistAria: string;
   songListAria: string;
@@ -120,7 +131,7 @@ export interface UIStrings {
   cardAutoDesc: string;
   cardManualDesc: string;
   cardScanTitle: string;
-  cardScanSub: (pieceTitle: string, instrumentLabel: string) => string;
+  cardScanSub: (pieceTitle: string) => string;
   cardAutoBadge: (mood: string) => string;
 }
 
@@ -133,30 +144,7 @@ export const STRINGS: Record<Lang, UIStrings> = {
     githubAria: 'GitHub 仓库',
     langToggleText: 'EN',
     langToggleTitle: 'Switch to English',
-    instrumentBarAria: '全局音色切换',
-    instrumentLabels: {
-      piano: '钢琴',
-      guzheng: '古筝',
-      strings: '弦乐',
-      musicbox: '八音盒',
-      chiptune: '8-bit'
-    },
-    instrumentCompactLabels: {
-      piano: '钢琴',
-      guzheng: '古筝',
-      strings: '弦乐',
-      musicbox: '八音盒',
-      chiptune: '8-bit'
-    },
-    instrumentCardLabels: {
-      piano: '雅马哈 C5 三角钢琴实录',
-      guzheng: '国风古筝音色',
-      strings: '室内弦乐合奏',
-      musicbox: '机械八音盒',
-      chiptune: '8-bit 芯片音效'
-    },
-    instrumentDefaultTitle: (label) => `${label}（当前曲目默认推荐音色）`,
-    instrumentSwitchTitle: (label) => `切换全局音色为${label}`,
+    humanBadgeText: '实录',
     playlistTitle: '选曲换歌',
     playlistAria: '选曲列表',
     songListAria: '选择曲目',
@@ -217,7 +205,7 @@ export const STRINGS: Record<Lang, UIStrings> = {
     cardAutoDesc: '已开启乐句自动切调：同一首经典钢琴曲，随乐句在晴朗大调与冷色小调间实时变形。',
     cardManualDesc: '把熟悉的钢琴曲，一键从大调变成小调，用眼睛和耳朵感受情绪反转。',
     cardScanTitle: '扫码打开大调转小调',
-    cardScanSub: (pieceTitle, instLabel) => `直达《${pieceTitle}》 · ${instLabel}`,
+    cardScanSub: (pieceTitle) => `直达《${pieceTitle}》 · 雅马哈 C5 三角钢琴实录`,
     cardAutoBadge: (mood) => `自动切调 · ${mood}`
   },
   en: {
@@ -228,30 +216,7 @@ export const STRINGS: Record<Lang, UIStrings> = {
     githubAria: 'GitHub Repository',
     langToggleText: '中',
     langToggleTitle: '切换到中文',
-    instrumentBarAria: 'Instrument timbre',
-    instrumentLabels: {
-      piano: 'Piano',
-      guzheng: 'Guzheng',
-      strings: 'Strings',
-      musicbox: 'Music Box',
-      chiptune: '8-Bit'
-    },
-    instrumentCompactLabels: {
-      piano: 'Piano',
-      guzheng: 'Guzheng',
-      strings: 'Strings',
-      musicbox: 'Box',
-      chiptune: '8-Bit'
-    },
-    instrumentCardLabels: {
-      piano: 'Yamaha C5 Grand Piano',
-      guzheng: 'Chinese Guzheng',
-      strings: 'Chamber Strings',
-      musicbox: 'Mechanical Music Box',
-      chiptune: '8-Bit Chiptune'
-    },
-    instrumentDefaultTitle: (label) => `${label} (recommended default for this piece)`,
-    instrumentSwitchTitle: (label) => `Switch instrument to ${label}`,
+    humanBadgeText: 'Live',
     playlistTitle: 'Pieces',
     playlistAria: 'Piece selector',
     songListAria: 'Pieces',
@@ -312,7 +277,7 @@ export const STRINGS: Record<Lang, UIStrings> = {
     cardAutoDesc: 'Auto Morph ON: flips seamlessly between sunny Major and cool Minor on phrase downbeats.',
     cardManualDesc: 'Flip familiar piano classics seamlessly between Major and Minor in real time.',
     cardScanTitle: 'Scan to open Piano Modes',
-    cardScanSub: (pieceTitle, instLabel) => `Jump straight to "${pieceTitle}" · ${instLabel}`,
+    cardScanSub: (pieceTitle) => `Jump straight to "${pieceTitle}" · Yamaha C5 Grand`,
     cardAutoBadge: (mood) => `Auto · ${mood}`
   }
 };

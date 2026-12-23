@@ -136,72 +136,6 @@ html[lang="en"] .topbar h1 {
   gap: 7px;
 }
 
-/* Global Timbre / Instrument Switcher */
-.instrument-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 13px;
-  border: 1.6px solid var(--ink-soft);
-  background: rgba(255, 253, 248, 0.8);
-}
-
-.inst-btn {
-  position: relative;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 9px;
-  border: 1.6px solid transparent;
-  color: var(--ink-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  font-size: 12.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.1s, box-shadow 0.1s;
-}
-
-.inst-btn:hover {
-  background: var(--card-hover);
-  color: var(--ink);
-}
-
-.inst-btn[aria-checked="true"] {
-  background: var(--accent-soft);
-  border-color: var(--ink);
-  color: var(--ink);
-  box-shadow: 0 2px 0 var(--ink);
-}
-
-.inst-btn[data-default="true"]::after {
-  content: "";
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 4.5px;
-  height: 4.5px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.inst-btn[aria-checked="true"][data-default="true"]::after {
-  background: var(--ink);
-  opacity: 0.55;
-}
-
-.inst-btn svg {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-.inst-label-compact {
-  display: none;
-}
-
 .soft-tool-btn {
   height: 32px;
   padding: 0 10px;
@@ -246,13 +180,13 @@ html[lang="en"] .topbar h1 {
 /* Main 2-Column Desktop Studio Grid (Slimmer Song Rail, Wider Stage) */
 .studio-grid {
   display: grid;
-  grid-template-columns: 244px minmax(0, 1fr);
+  grid-template-columns: 262px minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
 }
 
 html[lang="en"] .studio-grid {
-  grid-template-columns: 268px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
 }
 
 /* Song Picker Sidebar (Desktop) / Bottom Sheet (Mobile) */
@@ -411,6 +345,13 @@ body[data-playing="true"] .eq-bars i:nth-child(3) {
   height: 13px;
 }
 
+.song-label-wrap {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .song-name {
   font-size: 13.5px;
   font-weight: 700;
@@ -422,6 +363,25 @@ body[data-playing="true"] .eq-bars i:nth-child(3) {
 
 html[lang="en"] .song-name {
   font-size: 13px;
+}
+
+.human-badge {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1.2px solid rgba(43, 36, 56, 0.28);
+  background: #fff4d2;
+  color: #7c4a03;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.song-row[aria-selected="true"] .human-badge {
+  background: var(--card);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 .song-dur {
@@ -1244,43 +1204,8 @@ body[data-auto="true"] .cue-markers {
   }
 
   .topbar {
-    flex-wrap: wrap;
-    row-gap: 7px;
     margin-bottom: 8px;
     flex-shrink: 0;
-  }
-
-  .instrument-bar {
-    order: 3;
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 3px;
-    padding: 3px;
-    border-radius: 12px;
-  }
-
-  .inst-btn {
-    height: 28px;
-    padding: 0 3px;
-    gap: 3px;
-    font-size: 11.5px;
-    border-radius: 8px;
-  }
-
-  .inst-btn svg {
-    width: 13px;
-    height: 13px;
-  }
-
-  html[lang="en"] .inst-btn {
-    font-size: 11px;
-    gap: 2.5px;
-  }
-
-  html[lang="en"] .inst-btn svg {
-    width: 12px;
-    height: 12px;
   }
 
   .brand-icon {
@@ -1545,14 +1470,6 @@ body[data-auto="true"] .cue-markers {
   }
 
   html[lang="en"] .mode-label-compact {
-    display: inline;
-  }
-
-  html[lang="en"] .inst-label-full {
-    display: none;
-  }
-
-  html[lang="en"] .inst-label-compact {
     display: inline;
   }
 }
